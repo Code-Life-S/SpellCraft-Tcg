@@ -112,6 +112,13 @@ class ArenaBuilderScreen extends BaseScreen {
         if (this.chosenClassId) {
             ClassManager.setActiveClass(this.chosenClassId);
         }
+
+        const savedState = ArenaStateManager.getState();
+        if (!savedState || savedState.phase === 'completed') {
+            this.startNewArena(this.chosenClassId);
+            return;
+        }
+
         // Regenerate choices on fresh arena with correct class
         if (this.arenaCards.length === 0) {
             this.currentChoices = [];
