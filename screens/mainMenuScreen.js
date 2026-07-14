@@ -17,68 +17,7 @@ class MainMenuScreen extends BaseScreen {
             this.element.innerHTML = html;
         } catch (error) {
             console.error('Failed to load main menu template, using fallback:', error);
-            // Fallback to inline HTML if template loading fails
-            this.element.innerHTML = `
-                <div class="main-menu">
-                    <div class="menu-content">
-                        <div class="game-title">
-                            <h1 class="title-text">
-                                <span class="title-spell">🔮</span>
-                                <span class="title-main">Spell Caster</span>
-                                <span class="title-subtitle">Wave Defense TCG</span>
-                            </h1>
-                        </div>
-                        <div class="player-progress">
-                            <div class="progress-header">
-                                <span class="progress-level" id="progress-level">⭐ Level 1</span>
-                                <span class="progress-xp-text" id="progress-xp-text">0 / 100 XP</span>
-                            </div>
-                            <div class="progress-bar">
-                                <div class="progress-bar-fill" id="progress-bar-fill" style="width:0%"></div>
-                            </div>
-                            <div class="progress-next" id="progress-next"></div>
-                            <div class="progress-class-next" id="progress-class-next"></div>
-                        </div>
-                        <div class="menu-options">
-                            <button class="menu-btn primary" id="start-adventure">
-                                <span class="btn-icon">⚔️</span>
-                                <span class="btn-text">Start Adventure</span>
-                            </button>
-                            <button class="menu-btn" id="exit-game">
-                                <span class="btn-icon">❌</span>
-                                <span class="btn-text">Exit Game</span>
-                            </button>
-                        </div>
-                    </div>
-                    <!-- Boss Test Overlay (fallback) -->
-                    <div class="boss-test-overlay hidden" id="boss-test-overlay">
-                        <div class="boss-test-panel">
-                            <h2>Test a Boss</h2>
-                            <p>Choose a boss to fight with a random class and upgraded deck</p>
-                            <div class="boss-test-choices" id="boss-test-choices">
-                                <div class="boss-test-card" data-boss-id="skeleton_king">
-                                    <div class="boss-test-art">👑</div>
-                                    <div class="boss-test-name">Roi Squelette</div>
-                                    <div class="boss-test-desc">20 HP 4 ATK - Summons skeletons each turn</div>
-                                </div>
-                                <div class="boss-test-card" data-boss-id="dark_mage">
-                                    <div class="boss-test-art">🧙</div>
-                                    <div class="boss-test-name">Mage Noir</div>
-                                    <div class="boss-test-desc">15 HP 3 ATK - Shield + reflects 50% damage</div>
-                                </div>
-                                <div class="boss-test-card" data-boss-id="dragon">
-                                    <div class="boss-test-art">🐉</div>
-                                    <div class="boss-test-name">Dragon</div>
-                                    <div class="boss-test-desc">30 HP 5 ATK - +2 ATK each turn, enrages</div>
-                                </div>
-                            </div>
-                            <button class="boss-test-cancel" id="boss-test-cancel">Cancel</button>
-                        </div>
-                    </div>
-                </div>
-            `;
-            // Add fallback styles
-            this.addMenuStyles();
+            this.element.innerHTML = '<div class="main-menu"><div class="menu-content"><h1 style="color:#FFD700;text-align:center;padding:40px;">Failed to load main menu. Please refresh.</h1></div></div>';
         }
         
         // Initialize sound manager
@@ -613,9 +552,9 @@ class MainMenuScreen extends BaseScreen {
             if (nextCardIds.length > 0) {
                 var cardName = PlayerProgressionManager.CARD_UNLOCK_NAMES[nextCardIds[0]];
                 nextEl.textContent = 'Next card: ' + (cardName || nextCardIds[0]);
-                nextEl.style.display = '';
+                nextEl.classList.remove('hidden');
             } else {
-                nextEl.style.display = 'none';
+                nextEl.classList.add('hidden');
             }
         }
 
@@ -624,10 +563,10 @@ class MainMenuScreen extends BaseScreen {
             var nextClass = PlayerProgressionManager.getNextClassUnlock(progression);
             if (nextClass) {
                 classNextEl.textContent = '🔒 ' + nextClass.requirement;
-                classNextEl.style.display = '';
+                classNextEl.classList.remove('hidden');
             } else {
                 classNextEl.textContent = '🌟 All classes unlocked!';
-                classNextEl.style.display = '';
+                classNextEl.classList.remove('hidden');
             }
         }
     }
@@ -1262,15 +1201,7 @@ class MainMenuScreen extends BaseScreen {
 
     async openAchievements() {
         this.playButtonSound();
-
-        var self = this;
-        var achievementsScreen = new window.AchievementsScreen({
-            onBack: function() {
-                self.element.style.display = '';
-            }
-        });
-        this.element.style.display = 'none';
-        await achievementsScreen.show();
+        await this.navigateTo('achievements');
     }
 
 

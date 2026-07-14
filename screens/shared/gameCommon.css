@@ -251,6 +251,17 @@
     animation: greenPulse 2s infinite;
 }
 
+/* Player health color states */
+#player-health.health-critical {
+    background: linear-gradient(45deg, #DC143C, #B22222) !important;
+}
+#player-health.health-low {
+    background: linear-gradient(45deg, #FF8C00, #FF6347) !important;
+}
+#player-health.health-ok {
+    background: linear-gradient(45deg, #32CD32, #228B22) !important;
+}
+
 @keyframes greenPulse {
     0%, 100% { box-shadow: 0 0 10px rgba(50, 205, 50, 0.5); }
     50% { box-shadow: 0 0 20px rgba(50, 205, 50, 0.8); }

@@ -11,6 +11,10 @@ Spell Caster uses a modular, template-based architecture with clean separation o
 - **CSS**: Presentation and styling only
 - **JavaScript**: Logic and behavior only
 
+We want a clear separation of concerns, so no HTML or CSS code should be in JS files - or only when absolutely necessary to update a style or a part of the DOM.
+Follow DRY principles : Don't Repeat Yourself : no code duplication.
+If a few lines or code are in more than one place, we then should create a component that we can reuse.
+
 ---
 
 ## File Structure

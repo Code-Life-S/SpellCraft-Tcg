@@ -2,42 +2,17 @@
  * GameScreen - The main gameplay screen
  * Contains the spell casting wave defense game logic
  */
-class GameScreen extends BaseScreen {
+class GameScreen extends GameplayScreenBase {
     constructor(screenManager) {
         super(screenManager);
-        
-        // Game state
-        this.playerHand = [];
-        this.currentMana = 1;
-        this.maxMana = 1;
+
         this.playerHealth = 30;
         this.maxHealth = 30;
-        this.playerShield = 0;
         this.currentTurn = 1;
         this.currentWave = 0;
-        this.enemies = [];
-        this.enemyIdCounter = 1;
-        this.gameState = 'playing'; // 'playing', 'won', 'lost'
-        this.isPlayerTurn = true;
         this.totalEnemiesKilled = 0;
-        
-        // Managers
-        this.cardManager = null;
-        this.soundManager = null;
-        
-        // UI state
-        this.selectedCard = null;
-        this.selectedCardIndex = null;
-        this.actionHistory = [];
-        
-        // Audio state
         this.backgroundMusicStarted = false;
-
-        // XP tracking
         this.gameXPAccumulator = 0;
-
-        // Archimage / Ombrelumiere state
-        this._lastSpellCast = null;
     }
 
     async setupContent() {
@@ -144,63 +119,7 @@ class GameScreen extends BaseScreen {
     }
 
     loadFallbackHTML() {
-        console.log('🔧 Loading fallback HTML for game screen');
-        this.element.innerHTML = `
-            <div class="game-container">
-                <div class="game-board">
-                    <div class="main-game-area">
-                        <div class="left-sidebar" id="left-sidebar">
-                            <div class="history-panel">
-                                <h3>Action History</h3>
-                                <div class="history-content" id="action-history"></div>
-                            </div>
-                        </div>
-
-                        <div class="center-battlefield">
-                            <div class="enemy-battlefield" id="enemy-battlefield"></div>
-                        </div>
-
-                        <div class="right-sidebar" id="right-sidebar">
-                            <div class="deck-tracker">
-                                <h3>Deck Tracker</h3>
-                                <div class="deck-info">
-                                    <div class="deck-count">
-                                        <span class="deck-remaining" id="deck-remaining">30</span>
-                                        <span class="deck-total">/ 30</span>
-                                    </div>
-                                </div>
-                                <div class="deck-cards" id="deck-cards"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="player-area">
-                        <div class="player-hero">
-                            <div class="hero-portrait">
-                                <div class="hero-stats">
-                                    <span class="hero-hp-to-mana" id="hp-to-mana-btn" title="Sacrifice 2 HP for 1 Mana">💉→💎</span>
-                                    <span class="hero-health" id="player-health">❤️ 30</span>
-                                    <span class="hero-shield" id="player-shield" style="display: none;">🛡️0</span>
-                                    <span class="hero-spell-counter" id="spell-counter" style="display: none;">0/3</span>
-                                </div>
-                            </div>
-                        </div>
-                            </div>
-                        </div>
-                        
-                        <div class="player-hand" id="player-hand"></div>
-                        
-                        <div class="player-info">
-                            <div class="mana-crystals">
-                                <span class="current-mana" id="current-mana">3</span>
-                                <span class="max-mana" id="max-mana">/10</span>
-                            </div>
-                            <button class="end-turn-btn" id="end-turn">End Turn</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
+        this.element.innerHTML = '<div class="game-container" style="display:flex;align-items:center;justify-content:center;height:100%;color:#FFD700;font-size:20px;">Failed to load game screen. Please refresh.</div>';
     }
 
 
@@ -475,33 +394,6 @@ class GameScreen extends BaseScreen {
         this.addToHistory('\u{1F489} Sacrifice 2 HP for 1 Mana', true);
     }
 
-    _updateArchimageCounter() {
-        var counterEl = this.element.querySelector('#spell-counter');
-        if (!counterEl) return;
-        if (ClassManager.getActiveClassId() === 'archimage') {
-            var progress = ClassManager.getSpellCountProgress();
-            counterEl.textContent = progress + '/3';
-            counterEl.style.display = '';
-        } else {
-            counterEl.style.display = 'none';
-        }
-    }
-
-    _updateHpToManaButton() {
-        var btn = this.element.querySelector('#hp-to-mana-btn');
-        if (!btn) return;
-        if (ClassManager.getActiveClassId() === 'ombrelumiere') {
-            btn.style.display = '';
-            if (ClassManager.canUseHpToMana() && this.playerHealth > 2 && this.currentMana < 10) {
-                btn.classList.remove('disabled');
-            } else {
-                btn.classList.add('disabled');
-            }
-        } else {
-            btn.style.display = 'none';
-        }
-    }
-
     async onAfterShow() {
         // Stop any existing background music from other screens
         if (this.soundManager) {
@@ -645,10 +537,6 @@ class GameScreen extends BaseScreen {
             // Save state after wave spawn for resume support
             _this.saveAdventureState();
         }, 1500);
-    }
-
-    renderPlayerHand() {
-        this.playerHandComp.render(this.playerHand, this.currentMana);
     }
 
     renderEnemies() {
@@ -1220,99 +1108,55 @@ class GameScreen extends BaseScreen {
         SpellResolverComponent.applyDamageWithElement(this, enemyId, baseDamage, elementType, skipDeathHistory);
     }
 
-    damageEnemyWithEffects(enemyId, damage, skipDeathHistory = false) {
-        const enemy = this.enemies.find(e => e.id === enemyId);
-        if (enemy) {
-            // Divine Shield: blocks all damage once
-            if (enemy.divineShieldActive) {
-                enemy.divineShieldActive = false;
-                this.addToHistory('\u{1F947} ' + enemy.name + '\'s Divine Shield blocks the spell!', false);
-                this.enemyBoard.addDamageEffect(enemyId);
-                return;
-            }
+    damageEnemyWithEffects(enemyId, damage, skipDeathHistory) {
+        var result = this.applyDamageToEnemy(enemyId, damage);
+        if (!result) return;
+        if (result.blocked || result.resurrected) return;
 
-            const enemyElement = this.enemyBoard.container.querySelector(`[data-enemy-id="${enemyId}"]`);
-            this.visualEffects.showDamageNumber(enemyElement, damage);
-            this.enemyBoard.addDamageEffect(enemyId);
+        var enemy = result.enemy;
 
-            // Crystal Golem: shield absorbs damage before health reduction
-            if (enemy.isBoss && enemy.bossMechanics && enemy.bossMechanics.type === 'crystal_golem' && enemy.bossMechanics.shield > 0) {
-                var absorbed = Math.min(enemy.bossMechanics.shield, damage);
-                enemy.bossMechanics.shield -= absorbed;
-                damage -= absorbed;
-                if (absorbed > 0) {
-                    this.addToHistory('\u{1F9F0} ' + enemy.name + '\'s shield absorbs ' + absorbed + ' damage!', false);
-                }
-                if (damage <= 0) {
-                    this.renderEnemies();
-                    this.updateUI();
-                    return;
+        if (result.killed) {
+            if (enemy.ability === 'sacrifice') {
+                var allies = this.enemies.filter(function(e) { return e.id !== enemy.id && !e.isDying && e.health > 0; });
+                if (allies.length > 0) {
+                    var target = allies[Math.floor(Math.random() * allies.length)];
+                    target.attack += (window.ENEMY_ABILITIES ? window.ENEMY_ABILITIES.sacrifice.bonusAttack : 2);
+                    this.addToHistory('\u{1F525} ' + enemy.name + ' sacrifices! ' + target.name + ' gains +2 ATK', false);
                 }
             }
 
-            enemy.health -= damage;
+            this.gameXPAccumulator += 10;
+            this.totalEnemiesKilled++;
+            var deathResult = ClassManager.onEnemyDeath(this.playerHealth, this.maxHealth || 30);
+            this.playerHealth = deathResult.health;
+            this.maxHealth = deathResult.maxHealth;
+            this.soundManager?.play('enemy_death');
 
-        if (typeof checkAndTriggerEnrage === 'function' && checkAndTriggerEnrage(enemy)) {
-                this.addToHistory(enemy.art + ' ' + enemy.name + ' is ENRAGED! +2 ATK', false);
+            if (window.AchievementManager) {
+                AchievementManager.incrementStat('totalEnemiesKilled');
+                if (enemy.isBoss) {
+                    AchievementManager.incrementStat('totalBossDefeated.' + (enemy.bossId || 'unknown'));
+                    if (this.currentTurn <= 5) {
+                        AchievementManager.setCombatStat('hasKilledBossIn5TurnsOrLess', true);
+                    }
+                }
             }
 
-            // Phoenix resurrection
-            if (enemy.health <= 0 && enemy.isBoss && enemy.bossMechanics && enemy.bossMechanics.type === 'ash_phoenix' && !enemy.resurrected) {
-                enemy.resurrected = true;
-                enemy.health = enemy.bossMechanics.resurrectHp;
-                enemy.maxHealth = enemy.bossMechanics.resurrectHp;
-                enemy.attack += enemy.bossMechanics.atkBonus;
+            enemy.isDying = true;
+            var _this = this;
+            this.enemyBoard.startDeathAnimation(enemyId, 1800, function() {
+                if (!skipDeathHistory) {
+                    _this.addToHistory(enemy.art + ' dies', true);
+                }
+                if (_this.enemies.find(function(e) { return e.id === enemyId; })) {
+                    _this.enemies = _this.enemies.filter(function(e) { return e.id !== enemyId; });
+                    _this.enemyBoard.removeEnemyElement(enemyId);
+                    setTimeout(function() { _this.checkGameEnd(); }, 100);
+                }
+            });
+        } else {
+            if (!enemy.isDying) {
                 this.renderEnemies();
-                this.updateUI();
-                this.visualEffects.createSpellImpact(enemyElement, 'fire');
-                this.addToHistory('\u{1F525} ' + enemy.name + ' rises from the ashes with ' + enemy.health + ' HP!', false);
-                return;
-            }
-            
-            if (enemy.health <= 0) {
-                // Sacrifice: on death, buff a random ally
-                if (enemy.ability === 'sacrifice') {
-                    var allies = this.enemies.filter(function(e) { return e.id !== enemy.id && !e.isDying && e.health > 0; });
-                    if (allies.length > 0) {
-                        var target = allies[Math.floor(Math.random() * allies.length)];
-                        target.attack += (window.ENEMY_ABILITIES ? window.ENEMY_ABILITIES.sacrifice.bonusAttack : 2);
-                        this.addToHistory('\u{1F525} ' + enemy.name + ' sacrifices! ' + target.name + ' gains +2 ATK', false);
-                    }
-                }
-
-                this.gameXPAccumulator += 10;
-                this.totalEnemiesKilled++;
-                var deathResult = ClassManager.onEnemyDeath(this.playerHealth, this.maxHealth || 30);
-                this.playerHealth = deathResult.health;
-                this.maxHealth = deathResult.maxHealth;
-                this.soundManager?.play('enemy_death');
-
-                // Achievement tracking: enemy killed
-                if (window.AchievementManager) {
-                    AchievementManager.incrementStat('totalEnemiesKilled');
-                    if (enemy.isBoss) {
-                        AchievementManager.incrementStat('totalBossDefeated.' + (enemy.bossId || 'unknown'));
-                        if (this.currentTurn <= 5) {
-                            AchievementManager.setCombatStat('hasKilledBossIn5TurnsOrLess', true);
-                        }
-                    }
-                }
-
-                enemy.isDying = true;
-                this.enemyBoard.startDeathAnimation(enemyId, 1800, () => {
-                    if (!skipDeathHistory) {
-                        this.addToHistory(`${enemy.art} dies`, true);
-                    }
-                    if (this.enemies.find(e => e.id === enemyId)) {
-                        this.enemies = this.enemies.filter(e => e.id !== enemyId);
-                        this.enemyBoard.removeEnemyElement(enemyId);
-                        setTimeout(() => this.checkGameEnd(), 100);
-                    }
-                });
-            } else {
-                if (!enemy.isDying) {
-                    this.renderEnemies();
-                }
             }
         }
     }
@@ -1395,160 +1239,6 @@ class GameScreen extends BaseScreen {
     }
 
     /* ------ BOSS MECHANICS ------ */
-
-    processBossPreMechanics() {
-        var boss = this.enemies.find(function(e) { return e.isBoss && !e.isDying; });
-        if (!boss) return;
-
-        boss.skipAttack = false;
-        var mech = boss.bossMechanics;
-        if (!mech) return;
-
-        switch (mech.type) {
-            case 'dark_mage':
-                boss.health = Math.min(boss.maxHealth, boss.health + mech.healPerTurn);
-                this.enemyBoard.updateEnemyHealth(boss.id, boss.health, boss.maxHealth);
-                this.updateUI();
-                this.addToHistory(boss.art + ' ' + boss.name + ' heals ' + mech.healPerTurn + ' HP', false);
-                break;
-
-            case 'dragon':
-                boss.attack += mech.attackRamp;
-                this.renderEnemies();
-                this.updateUI();
-                this.addToHistory(boss.art + ' ' + boss.name + ' rampages! ATK rises to ' + boss.attack, false);
-                break;
-
-            case 'ash_phoenix':
-                if (boss.resurrected) {
-                    this.playerHealth -= mech.burnPerTurn;
-                    var heroEl = this.element.querySelector('.player-hero');
-                    if (heroEl) this.visualEffects.showDamageNumber(heroEl, mech.burnPerTurn);
-                    this.updateUI();
-                    this.addToHistory('\u{1F525} Phoenix\'s burning aura deals ' + mech.burnPerTurn + ' damage!', false);
-                }
-                break;
-
-            case 'crystal_golem':
-                mech.shield = Math.min(10, (mech.shield || 0) + mech.shieldPerTurn);
-                this.renderEnemies();
-                this.updateUI();
-                this.addToHistory('\u{1F9F0} ' + boss.name + '\'s crystal shield strengthens! (' + mech.shield + ')', false);
-                break;
-
-            case 'mind_specter':
-                if (this.playerHand.length > mech.minHandSize) {
-                    var discardIdx = Math.floor(Math.random() * this.playerHand.length);
-                    var discarded = this.playerHand.splice(discardIdx, 1)[0];
-                    this.renderPlayerHand();
-                    this.updateUI();
-                    this.addToHistory('\u{1F47B} ' + boss.name + ' steals ' + discarded.name + ' from your hand!', false);
-                }
-                break;
-
-            case 'venom_spitter':
-                boss.venomStacks = (boss.venomStacks || 0) + 1;
-                this.playerHealth -= boss.venomStacks;
-                this.renderEnemies();
-                this.updateUI();
-                this.addToHistory('\u{1F40D} Venom burns for ' + boss.venomStacks + ' damage!', false);
-                if (this.playerHealth <= 0) {
-                    this.gameOver(false);
-                }
-                break;
-        }
-    }
-
-    processBossPostMechanics() {
-        var boss = this.enemies.find(function(e) { return e.isBoss && !e.isDying; });
-        if (!boss) return;
-
-        var mech = boss.bossMechanics;
-        if (!mech) return;
-
-        switch (mech.type) {
-            case 'skeleton_king':
-                var bossIndex = this.enemies.indexOf(boss);
-                if (bossIndex >= 0) {
-                    if (!this.enemyIdCounter) this.enemyIdCounter = 0;
-                    // Left skeleton
-                    this.enemies.splice(bossIndex, 0, {
-                        id: this.enemyIdCounter++, name: 'Skeleton', art: '\u{1F480}',
-                        health: 1, maxHealth: 1, attack: 1, isDying: false
-                    });
-                    // Right skeleton (boss shifted right by 1 after splice)
-                    this.enemies.splice(bossIndex + 2, 0, {
-                        id: this.enemyIdCounter++, name: 'Skeleton', art: '\u{1F480}',
-                        health: 1, maxHealth: 1, attack: 1, isDying: false
-                    });
-                }
-                this.renderEnemies();
-                this.addToHistory(boss.art + ' ' + boss.name + ' summons 2 Skeletons!', false);
-                break;
-
-            case 'crystal_golem':
-                if (mech.shield > 0) {
-                    var reflectDmg = Math.min(mech.reflectMax, Math.ceil(mech.shield / 2));
-                    this.playerHealth -= reflectDmg;
-                    var heroEl = this.element.querySelector('.player-hero');
-                    if (heroEl) this.visualEffects.showDamageNumber(heroEl, reflectDmg);
-                    this.updateUI();
-                    this.addToHistory('\u{1F9F0} Crystal shield reflects ' + reflectDmg + ' damage!', false);
-                }
-                break;
-
-            case 'venom_spitter':
-                boss.venomStacks = (boss.venomStacks || 0) + 1;
-                this.addToHistory('\u{1F40D} Venom intensifies! (' + boss.venomStacks + ' stacks)', false);
-                break;
-        }
-    }
-
-    processEnemyStatusEffects() {
-        if (!ElementalReactionsManager.isEnabled()) return;
-        const aliveEnemies = this.enemies.filter(e => !e.isDying && e.health > 0);
-        aliveEnemies.forEach(enemy => {
-            const result = ElementalReactionsManager.processTurnStart(enemy);
-            if (result.damage > 0) {
-                this.damageEnemyWithEffects(enemy.id, result.damage, true);
-                const enemyEl = this.element.querySelector(`[data-enemy-id="${enemy.id}"]`);
-                if (enemyEl) {
-                    this.visualEffects.showDamageNumber(enemyEl, result.damage);
-                }
-                this.addToHistory(STATUS_EFFECTS.burning.icon + ' ' + enemy.name + ' takes ' + result.damage + ' burn damage', false);
-            }
-            this.enemyBoard.updateStatusOverlay(enemy.id, enemy);
-        });
-    }
-
-    processEnemyAbilities() {
-        var _this = this;
-        var healers = this.enemies.filter(function(e) {
-            return e.ability === 'healer' && !e.isDying && e.health > 0 && !e.isBoss;
-        });
-        healers.forEach(function(healer) {
-            var target = typeof getBestHealTarget === 'function' ? getBestHealTarget(_this.enemies) : null;
-            if (target && target.health < target.maxHealth) {
-                target.health = Math.min(target.maxHealth, target.health + 2);
-                _this.addToHistory(healer.art + ' ' + healer.name + ' heals ' + target.name + ' for 2', false);
-                _this.enemyBoard.updateStatusOverlay(target.id, target);
-            }
-        });
-        var summoners = this.enemies.filter(function(e) {
-            return e.ability === 'summoner' && !e.isDying && e.health > 0 && !e.isBoss;
-        });
-        summoners.forEach(function(summoner) {
-            if (typeof createSummonMinion === 'function') {
-                var minion = createSummonMinion(_this.enemyIdCounter);
-                _this.enemyIdCounter++;
-                _this.enemies.push(minion);
-                _this.addToHistory(summoner.art + ' ' + summoner.name + ' summons a ' + minion.name, false);
-            }
-        });
-        if (healers.length > 0 || summoners.length > 0) {
-            this.renderEnemies();
-        }
-    }
 
     enemyAttackPhase() {
         CombatEngineComponent.executeEnemyAttackPhase(this, {
@@ -1710,11 +1400,6 @@ class GameScreen extends BaseScreen {
         }
     }
 
-    addToHistory(action, isPlayerAction = true) {
-        this.actionHistoryComp.addEntry(action, isPlayerAction, this.currentTurn);
-        this.actionHistory = this.actionHistoryComp.entries;
-    }
-
     updateUI() {
         this.element.querySelector('#current-mana').textContent = this.currentMana;
         this.element.querySelector('#player-health').textContent = `❤️ ${this.playerHealth}/${this.maxHealth}`;
@@ -1732,20 +1417,21 @@ class GameScreen extends BaseScreen {
         if (shieldElement) {
             if (this.playerShield > 0) {
                 shieldElement.textContent = `🛡️ ${this.playerShield}`;
-                shieldElement.style.display = 'block';
+                shieldElement.classList.remove('hidden');
             } else {
-                shieldElement.style.display = 'none';
+                shieldElement.classList.add('hidden');
             }
         }
         
         // Update player health background color based on damage
         const healthElement = this.element.querySelector('#player-health');
+        healthElement.classList.remove('health-critical', 'health-low', 'health-ok');
         if (this.playerHealth <= 10) {
-            healthElement.style.background = 'linear-gradient(45deg, #DC143C, #B22222)'; // Red for critical
+            healthElement.classList.add('health-critical');
         } else if (this.playerHealth <= 20) {
-            healthElement.style.background = 'linear-gradient(45deg, #FF8C00, #FF6347)'; // Orange for low
+            healthElement.classList.add('health-low');
         } else {
-            healthElement.style.background = 'linear-gradient(45deg, #32CD32, #228B22)'; // Green for healthy
+            healthElement.classList.add('health-ok');
         }
         
         // Update end turn button based on playable cards
@@ -1754,21 +1440,6 @@ class GameScreen extends BaseScreen {
         // Update Archimage counter and Ombrelumiere button
         this._updateArchimageCounter();
         this._updateHpToManaButton();
-    }
-
-    updateEndTurnButton() {
-        const endTurnButton = this.element.querySelector('#end-turn');
-        const hasPlayableCards = this.playerHand.some(card => card.mana <= this.currentMana);
-        
-        if (hasPlayableCards) {
-            endTurnButton.classList.remove('no-plays-available');
-            endTurnButton.style.backgroundColor = '';
-            endTurnButton.style.borderColor = '';
-        } else {
-            endTurnButton.classList.add('no-plays-available');
-            endTurnButton.style.backgroundColor = 'rgba(34, 139, 34, 0.8)';
-            endTurnButton.style.borderColor = '#32CD32';
-        }
     }
 
     updateDeckTracker() {
@@ -1780,152 +1451,41 @@ class GameScreen extends BaseScreen {
     }
 
     showCardDetails(cardElement) {
-        // TODO: Implement card details display
         cardElement.style.zIndex = '100';
     }
 
+    getPlayerHealth() {
+        return this.playerHealth;
+    }
+
+    getMaxHealth() {
+        return this.maxHealth;
+    }
+
+    subtractPlayerHealth(amount) {
+        this.playerHealth -= amount;
+    }
+
+    setPlayerHealth(value) {
+        this.playerHealth = value;
+    }
+
+    getHeroSelector() {
+        return '.player-hero';
+    }
+
+    handleBossPreMechanicsDeathCheck() {
+        if (this.playerHealth <= 0) {
+            this.gameOver(false);
+        }
+    }
+
+    damageEnemy(enemyId, damage) {
+        this.damageEnemyWithEffects(enemyId, damage, true);
+    }
+
     showMessage(message, type = 'info', duration = 2000) {
-        // Initialize message queue if it doesn't exist
-        if (!window.gameMessageQueue) {
-            window.gameMessageQueue = [];
-            window.gameMessageActive = false;
-        }
-
-        // Add message to queue
-        window.gameMessageQueue.push({ message, type, duration });
-        
-        // Process queue if not already processing
-        if (!window.gameMessageActive) {
-            this.processMessageQueue();
-        }
-    }
-
-    processMessageQueue() {
-        if (window.gameMessageQueue.length === 0) {
-            window.gameMessageActive = false;
-            return;
-        }
-
-        window.gameMessageActive = true;
-        const { message, type, duration } = window.gameMessageQueue.shift();
-
-        // Find the end turn button to position message below it
-        const endTurnButton = this.element.querySelector('#end-turn');
-        let positionStyle = '';
-        
-        if (endTurnButton) {
-            const buttonRect = endTurnButton.getBoundingClientRect();
-            positionStyle = `
-                position: fixed;
-                left: 50%;
-                top: ${buttonRect.bottom + 20}px;
-                transform: translateX(-50%);
-            `;
-        } else {
-            // Fallback to center if button not found
-            positionStyle = `
-                position: fixed;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-            `;
-        }
-
-        const messageDiv = document.createElement('div');
-        messageDiv.className = 'game-message';
-        messageDiv.style.cssText = `
-            ${positionStyle}
-            background: #FFD700;
-            color: #000;
-            padding: 15px 25px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: bold;
-            z-index: 10001;
-            text-align: center;
-            border: 2px solid #FFD700;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
-            min-width: 200px;
-            max-width: 400px;
-            animation: gameMessageSlideIn 0.3s ease-out;
-        `;
-
-        // Add type-specific styling
-        switch(type) {
-            case 'error':
-                messageDiv.style.background = '#DC143C';
-                messageDiv.style.borderColor = '#DC143C';
-                messageDiv.style.color = '#fff';
-                break;
-            case 'success':
-                messageDiv.style.background = '#32CD32';
-                messageDiv.style.borderColor = '#32CD32';
-                messageDiv.style.color = '#000';
-                break;
-            case 'warning':
-                messageDiv.style.background = '#FFA500';
-                messageDiv.style.borderColor = '#FFA500';
-                messageDiv.style.color = '#000';
-                break;
-            default: // info
-                messageDiv.style.background = '#FFD700';
-                messageDiv.style.borderColor = '#FFD700';
-                messageDiv.style.color = '#000';
-                break;
-        }
-
-        messageDiv.textContent = message;
-        document.body.appendChild(messageDiv);
-
-        // Add CSS animations if not already added
-        this.addMessageAnimations();
-
-        setTimeout(() => {
-            messageDiv.style.animation = 'gameMessageSlideOut 0.3s ease-in forwards';
-            setTimeout(() => {
-                if (document.body.contains(messageDiv)) {
-                    document.body.removeChild(messageDiv);
-                }
-                // Process next message in queue
-                this.processMessageQueue();
-            }, 300);
-        }, duration);
-    }
-
-    addMessageAnimations() {
-        // Check if animations are already added
-        if (document.querySelector('#game-message-animations')) return;
-
-        const style = document.createElement('style');
-        style.id = 'game-message-animations';
-        style.textContent = `
-            @keyframes gameMessageSlideIn {
-                0% {
-                    opacity: 0;
-                    transform: translateX(-50%) translateY(-20px);
-                    scale: 0.9;
-                }
-                100% {
-                    opacity: 1;
-                    transform: translateX(-50%) translateY(0);
-                    scale: 1;
-                }
-            }
-
-            @keyframes gameMessageSlideOut {
-                0% {
-                    opacity: 1;
-                    transform: translateX(-50%) translateY(0);
-                    scale: 1;
-                }
-                100% {
-                    opacity: 0;
-                    transform: translateX(-50%) translateY(-20px);
-                    scale: 0.9;
-                }
-            }
-        `;
-        document.head.appendChild(style);
+        super.showMessage(message, type, duration, '#end-turn');
     }
 
     getScreenClass() {

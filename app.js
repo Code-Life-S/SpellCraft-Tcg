@@ -251,6 +251,8 @@ class SpellCasterApp {
         this.screenManager.registerScreen('deck-builder', window.DeckBuilderScreen);
         // Register deck list screen
         this.screenManager.registerScreen('deck-list', window.DeckListScreen);
+        // Register achievements screen
+        this.screenManager.registerScreen('achievements', window.AchievementsScreen);
         // this.screenManager.registerScreen('options', OptionsScreen);
         // this.screenManager.registerScreen('credits', CreditsScreen);
     }
@@ -304,42 +306,33 @@ class SpellCasterApp {
      * Show error message
      */
     showErrorMessage(message) {
-        document.body.innerHTML = `
-            <div style="
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100vw;
-                height: 100vh;
-                background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                color: #fff;
-                font-family: Arial, sans-serif;
-                text-align: center;
-                padding: 20px;
-            ">
-                <div style="font-size: 4rem; margin-bottom: 20px; color: #DC143C;">⚠️</div>
-                <h1 style="color: #DC143C; margin-bottom: 20px;">Error</h1>
-                <p style="font-size: 1.2rem; margin-bottom: 30px; max-width: 600px;">
-                    ${message}
-                </p>
-                <button onclick="location.reload()" style="
-                    background: linear-gradient(145deg, rgba(220, 20, 60, 0.8), rgba(139, 0, 0, 0.8));
-                    border: 2px solid #DC143C;
-                    border-radius: 8px;
-                    color: white;
-                    padding: 12px 24px;
-                    font-size: 1rem;
-                    cursor: pointer;
-                    transition: all 0.3s ease;
-                " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-                    Reload Page
-                </button>
-            </div>
-        `;
+        const container = document.createElement('div');
+        container.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:20px;';
+
+        const icon = document.createElement('div');
+        icon.textContent = '\u26A0\uFE0F';
+        icon.style.cssText = 'font-size:4rem;margin-bottom:20px;color:#DC143C;';
+
+        const title = document.createElement('h1');
+        title.textContent = 'Error';
+        title.style.cssText = 'color:#DC143C;margin-bottom:20px;';
+
+        const msg = document.createElement('p');
+        msg.textContent = message;
+        msg.style.cssText = 'font-size:1.2rem;margin-bottom:30px;max-width:600px;';
+
+        const btn = document.createElement('button');
+        btn.textContent = 'Reload Page';
+        btn.style.cssText = 'background:linear-gradient(145deg,rgba(220,20,60,0.8),rgba(139,0,0,0.8));border:2px solid #DC143C;border-radius:8px;color:white;padding:12px 24px;font-size:1rem;cursor:pointer;transition:all 0.3s ease;';
+        btn.addEventListener('click', function() { location.reload(); });
+        btn.addEventListener('mouseover', function() { btn.style.transform = 'translateY(-2px)'; });
+        btn.addEventListener('mouseout', function() { btn.style.transform = 'translateY(0)'; });
+
+        container.appendChild(icon);
+        container.appendChild(title);
+        container.appendChild(msg);
+        container.appendChild(btn);
+        document.body.appendChild(container);
     }
 
     /**

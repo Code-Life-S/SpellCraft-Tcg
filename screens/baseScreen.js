@@ -308,17 +308,14 @@ class BaseScreen {
     /**
      * Utility method to show temporary messages
      */
-    showMessage(message, type = 'info', duration = 3000) {
-        // Initialize message queue if it doesn't exist
+    showMessage(message, type = 'info', duration = 3000, positionBelow = null) {
         if (!window.screenMessageQueue) {
             window.screenMessageQueue = [];
             window.screenMessageActive = false;
         }
 
-        // Add message to queue
-        window.screenMessageQueue.push({ message, type, duration });
+        window.screenMessageQueue.push({ message, type, duration, positionBelow });
         
-        // Process queue if not already processing
         if (!window.screenMessageActive) {
             this.processScreenMessageQueue();
         }
@@ -331,57 +328,22 @@ class BaseScreen {
         }
 
         window.screenMessageActive = true;
-        const { message, type, duration } = window.screenMessageQueue.shift();
+        const { message, type, duration, positionBelow } = window.screenMessageQueue.shift();
 
         const messageDiv = this.createElementHelper('div', `screen-message ${type}`, message);
-        messageDiv.style.cssText = `
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: #FFD700;
-            color: #000;
-            padding: 15px 25px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: bold;
-            z-index: 10001;
-            text-align: center;
-            border: 2px solid #FFD700;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
-            min-width: 200px;
-            max-width: 400px;
-            animation: screenMessageSlideIn 0.3s ease-out;
-        `;
 
-        // Add type-specific styling
-        switch(type) {
-            case 'error':
-                messageDiv.style.background = '#DC143C';
-                messageDiv.style.borderColor = '#DC143C';
-                messageDiv.style.color = '#fff';
-                break;
-            case 'success':
-                messageDiv.style.background = '#32CD32';
-                messageDiv.style.borderColor = '#32CD32';
-                messageDiv.style.color = '#000';
-                break;
-            case 'warning':
-                messageDiv.style.background = '#FFA500';
-                messageDiv.style.borderColor = '#FFA500';
-                messageDiv.style.color = '#000';
-                break;
-            default: // info
-                messageDiv.style.background = '#FFD700';
-                messageDiv.style.borderColor = '#FFD700';
-                messageDiv.style.color = '#000';
-                break;
+        if (positionBelow) {
+            const refEl = document.querySelector(positionBelow);
+            if (refEl) {
+                const rect = refEl.getBoundingClientRect();
+                messageDiv.style.position = 'fixed';
+                messageDiv.style.left = '50%';
+                messageDiv.style.top = (rect.bottom + 20) + 'px';
+                messageDiv.style.transform = 'translateX(-50%)';
+            }
         }
 
         document.body.appendChild(messageDiv);
-
-        // Add CSS animations if not already added
-        this.addScreenMessageAnimations();
 
         setTimeout(() => {
             messageDiv.style.animation = 'screenMessageSlideOut 0.3s ease-in forwards';
@@ -389,43 +351,12 @@ class BaseScreen {
                 if (document.body.contains(messageDiv)) {
                     document.body.removeChild(messageDiv);
                 }
-                // Process next message in queue
                 this.processScreenMessageQueue();
             }, 300);
         }, duration);
     }
 
-    addScreenMessageAnimations() {
-        // Check if animations are already added
-        if (document.querySelector('#screen-message-animations')) return;
 
-        const style = document.createElement('style');
-        style.id = 'screen-message-animations';
-        style.textContent = `
-            @keyframes screenMessageSlideIn {
-                0% {
-                    opacity: 0;
-                    transform: translate(-50%, -50%) scale(0.9);
-                }
-                100% {
-                    opacity: 1;
-                    transform: translate(-50%, -50%) scale(1);
-                }
-            }
-
-            @keyframes screenMessageSlideOut {
-                0% {
-                    opacity: 1;
-                    transform: translate(-50%, -50%) scale(1);
-                }
-                100% {
-                    opacity: 0;
-                    transform: translate(-50%, -50%) scale(0.9);
-                }
-            }
-        `;
-        document.head.appendChild(style);
-    }
 }
 
 // Export to global scope

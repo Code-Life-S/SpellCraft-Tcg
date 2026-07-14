@@ -58,14 +58,8 @@ class DeckBuilderScreen extends BaseScreen {
             
             console.log('✅ DeckBuilderScreen content setup complete');
         } catch (error) {
-            console.error('❌ Failed to setup DeckBuilderScreen content:', error);
-            this.element.innerHTML = `
-                <div class="error-message">
-                    <h2>⚠️ Error Loading Deck Builder</h2>
-                    <p>Failed to load deck builder interface: ${error.message}</p>
-                    <button onclick="this.closest('.screen').querySelector('.back-btn')?.click()">Go Back</button>
-                </div>
-            `;
+            console.error('Failed to setup DeckBuilderScreen content:', error);
+            this.element.innerHTML = '<div class="error-message" style="color:#DC143C;text-align:center;padding:40px;">Failed to load deck builder.</div>';
         }
     }
 
@@ -339,24 +333,7 @@ class DeckBuilderScreen extends BaseScreen {
         const deckCardsList = this.element.querySelector('.deck-cards-list');
         if (!deckCardsList) return;
 
-        // Group cards by ID and count
-        const cardCounts = {};
-        this.currentDeck.cards.forEach(card => {
-            cardCounts[card.id] = (cardCounts[card.id] || 0) + 1;
-        });
-
-        // Generate deck cards HTML and sort by mana cost, then by name
-        const uniqueCards = Object.keys(cardCounts).map(cardId => {
-            const card = this.currentDeck.cards.find(c => c.id === cardId);
-            return { ...card, count: cardCounts[cardId] };
-        }).sort((a, b) => {
-            // First sort by mana cost
-            if (a.mana !== b.mana) {
-                return a.mana - b.mana;
-            }
-            // Then sort by name
-            return a.name.localeCompare(b.name);
-        });
+        const uniqueCards = CardListUtils.groupAndSortCards(this.currentDeck.cards);
 
         deckCardsList.innerHTML = uniqueCards.map(card => `
             <div class="deck-card" data-spell-id="${card.id}">
@@ -372,27 +349,17 @@ class DeckBuilderScreen extends BaseScreen {
         const manaChart = this.element.querySelector('.mana-chart');
         if (!manaChart) return;
 
-        // Calculate mana distribution
-        const manaCounts = [0, 0, 0, 0, 0, 0, 0]; // 0-6+ mana
-        this.currentDeck.cards.forEach(card => {
-            const mana = Math.min(card.mana, 6);
-            manaCounts[mana]++;
-        });
-
-        // Find max count for scaling
+        const manaCounts = ManaCurveUtils.calculateDistribution(this.currentDeck.cards);
         const maxCount = Math.max(...manaCounts, 1);
 
-        // Generate chart bars
-        manaChart.innerHTML = manaCounts.map((count, mana) => {
+        manaChart.innerHTML = manaCounts.map(function(count, mana) {
             const height = (count / maxCount) * 100;
             const label = mana === 6 ? '6+' : mana.toString();
-            return `
-                <div class="mana-bar">
-                    <div class="mana-bar-fill" style="height: ${height}%"></div>
-                    <div class="mana-bar-count">${count}</div>
-                    <div class="mana-bar-label">${label}</div>
-                </div>
-            `;
+            return '<div class="mana-bar">' +
+                '<div class="mana-bar-fill" style="height: ' + height + '%"></div>' +
+                '<div class="mana-bar-count">' + count + '</div>' +
+                '<div class="mana-bar-label">' + label + '</div>' +
+            '</div>';
         }).join('');
     }
 

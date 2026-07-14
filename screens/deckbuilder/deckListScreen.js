@@ -14,13 +14,9 @@ class DeckListScreen extends BaseScreen {
         const html = await window.templateLoader.loadScreenTemplate('screens/deckbuilder', 'deckListScreen');
         this.element.innerHTML = html;
 
-        // Add CSS (if not already present)
-        if (!document.getElementById('deck-list-screen-css')) {
-            const style = document.createElement('link');
-            style.rel = 'stylesheet';
-            style.href = 'screens/deckbuilder/deckListScreen.css';
-            style.id = 'deck-list-screen-css';
-            document.head.appendChild(style);
+        // Load CSS
+        if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
+            await window.templateLoader.loadCSS('screens/deckbuilder/deckListScreen.css', 'deck-list-screen-css');
         }
 
         // Initial load of decks and render
@@ -47,10 +43,10 @@ class DeckListScreen extends BaseScreen {
         // Remove all children
         while (deckList.firstChild) deckList.removeChild(deckList.firstChild);
         if (!this.decks.length) {
-            emptyMsg.style.display = '';
+            emptyMsg.classList.remove('hidden');
             return;
         } else {
-            emptyMsg.style.display = 'none';
+            emptyMsg.classList.add('hidden');
         }
         this.decks.forEach(deck => {
             const item = document.createElement('div');

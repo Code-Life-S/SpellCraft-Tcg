@@ -1,4 +1,4 @@
-class ArenaAdventureScreen extends BaseScreen {
+class ArenaAdventureScreen extends GameplayScreenBase {
     // Enemy scaling constants (easy to tweak)
     static ENEMY_BASE_COUNT = 1;
     static ENEMY_COUNT_PER_ROUNDS = 4; // +1 enemy every N rounds
@@ -9,28 +9,42 @@ class ArenaAdventureScreen extends BaseScreen {
 
     constructor(screenManager) {
         super(screenManager);
-        this.cardManager = null;
         this.arenaState = null;
-        this.playerHand = [];
         this.arenaDeck = [];
-        this.enemies = [];
-        this.enemyIdCounter = 1;
-        this.currentMana = 1;
-        this.maxMana = 1;
-        this.playerShield = 0;
-        this.selectedCard = null;
-        this.selectedCardIndex = null;
-        this.gameState = 'playing';
-        this.isPlayerTurn = true;
         this.roundTransitioning = false;
-        this.soundManager = null;
         this.currentTurn = 0;
-        this.actionHistory = [];
         this.arenaXPAccumulator = 0;
-        this.deckTracker = null;
-        this.actionHistoryComp = null;
-        this.headerComp = null;
-        this._lastSpellCast = null;
+    }
+
+    getPlayerHealth() {
+        return this.arenaState ? this.arenaState.playerHealth : 0;
+    }
+
+    getMaxHealth() {
+        return this.arenaState ? this.arenaState.maxHealth : 0;
+    }
+
+    getEndTurnButtonSelector() {
+        return '#end-turn-btn';
+    }
+
+    getHistoryTurn() {
+        return this.currentTurn || 1;
+    }
+
+    subtractPlayerHealth(amount) {
+        if (this.arenaState) this.arenaState.playerHealth -= amount;
+    }
+
+    setPlayerHealth(value) {
+        if (this.arenaState) this.arenaState.playerHealth = value;
+    }
+
+    getHeroSelector() {
+        return '.hero-portrait';
+    }
+
+    handleBossPreMechanicsDeathCheck() {
     }
 
     async setupContent() {
@@ -153,71 +167,7 @@ class ArenaAdventureScreen extends BaseScreen {
     }
 
     getFallbackHTML() {
-        return '<div class="arena-adventure" style="width:100%;height:100%;display:flex;flex-direction:column;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;overflow:hidden;">' +
-            '<div class="game-board" style="width:100%;height:100%;display:flex;flex-direction:column;">' +
-                '<div class="main-game-area" style="display:flex;height:auto;min-height:220px;max-height:300px;margin:10px 20px;gap:15px;width:calc(100% - 40px);">' +
-                    '<div class="left-sidebar" id="left-sidebar" style="width:200px;background:linear-gradient(135deg,rgba(30,30,50,0.8),rgba(50,50,80,0.8));border:2px solid rgba(255,215,0,0.3);border-radius:10px;padding:10px;overflow-y:auto;display:flex;flex-direction:column;">' +
-                        '<div class="history-panel" style="display:flex;flex-direction:column;height:100%;">' +
-                            '<h3 style="color:#FFD700;font-size:16px;margin-bottom:10px;text-align:center;">Action History</h3>' +
-                            '<div class="history-content" id="action-history" style="flex:1;overflow-y:auto;font-size:12px;"></div>' +
-                        '</div>' +
-                    '</div>' +
-                    '<div class="center-battlefield" style="flex:1;display:flex;flex-direction:column;">' +
-                        '<div class="enemy-battlefield" id="enemy-battlefield" style="flex:1;min-height:200px;max-height:280px;background:linear-gradient(135deg,rgba(139,0,0,0.2),rgba(75,0,130,0.2));border:3px solid rgba(255,69,0,0.4);border-radius:15px;padding:10px;display:flex;flex-wrap:wrap;gap:15px;align-items:flex-start;justify-content:center;overflow-y:auto;position:relative;">' +
-                            '<div class="enemy-area" id="enemy-area" style="display:flex;justify-content:center;align-items:center;gap:20px;flex-wrap:wrap;width:100%;min-height:100%;"></div>' +
-                        '</div>' +
-                    '</div>' +
-                    '<div class="right-sidebar" id="right-sidebar" style="width:200px;background:linear-gradient(135deg,rgba(30,30,50,0.8),rgba(50,50,80,0.8));border:2px solid rgba(255,215,0,0.3);border-radius:10px;padding:10px;overflow-y:auto;display:flex;flex-direction:column;">' +
-                        '<div class="deck-tracker" style="display:flex;flex-direction:column;height:100%;">' +
-                            '<h3 style="color:#FFD700;font-size:16px;margin-bottom:10px;text-align:center;">Deck Tracker</h3>' +
-                            '<div class="deck-info" style="margin-bottom:15px;text-align:center;flex-shrink:0;">' +
-                                '<div class="deck-count" style="font-size:18px;font-weight:bold;color:#00FF7F;">' +
-                                    '<span id="deck-remaining" style="color:#FF6B6B;">0</span>' +
-                                    '<span style="color:#FFD700;"> / 0</span>' +
-                                '</div>' +
-                            '</div>' +
-                            '<div class="deck-cards" id="deck-cards" style="flex:1;overflow-y:auto;"></div>' +
-                        '</div>' +
-                    '</div>' +
-                '</div>' +
-                '<div class="player-area" style="flex:1;display:flex;flex-direction:column;align-items:center;padding:20px;min-height:300px;width:100%;">' +
-                    '<div class="player-hero" style="display:flex;align-items:center;gap:15px;margin-bottom:15px;">' +
-                        '<div class="hero-portrait" id="hero-portrait" style="display:flex;align-items:center;justify-content:center;">' +
-                            '<div class="hero-stats" style="display:flex;gap:15px;align-items:center;justify-content:center;">' +
-                                '<span class="hero-hp-to-mana" id="hp-to-mana-btn" title="Sacrifice 2 HP for 1 Mana" style="cursor:pointer;font-size:20px;">' + '\u{1F489}\u2192\u{1F48E}' + '</span>' +
-                                '<span class="hero-health" id="player-health" style="min-width:80px;height:50px;border-radius:12px;background:linear-gradient(45deg,#32CD32,#228B22);display:flex;align-items:center;justify-content:center;border:3px solid #FFD700;font-weight:bold;font-size:16px;color:#fff;padding:8px 12px;">30</span>' +
-                                '<span class="hero-shield" id="player-shield" style="display:none;min-width:80px;height:50px;border-radius:12px;background:linear-gradient(45deg,#4169E1,#1E90FF);color:white;align-items:center;justify-content:center;border:3px solid #FFD700;font-weight:bold;font-size:16px;padding:8px 12px;">0</span>' +
-                                '<span class="hero-spell-counter" id="spell-counter" style="display:none;font-size:14px;color:#87CEEB;font-weight:bold;">0/3</span>' +
-                            '</div>' +
-                        '</div>' +
-                    '</div>' +
-                    '<div class="player-hand" id="player-hand" style="display:flex;gap:15px;margin-bottom:25px;min-height:160px;align-items:flex-end;justify-content:center;flex-wrap:wrap;"></div>' +
-                    '<div class="player-info" style="display:flex;align-items:center;gap:20px;">' +
-                        '<div class="mana-crystals" style="font-size:18px;font-weight:bold;color:#4169E1;">' +
-                            '<span id="current-mana" style="color:#87CEEB;font-size:22px;">1</span>' +
-                            '<span id="max-mana" style="color:#888;font-size:14px;">/10</span>' +
-                        '</div>' +
-                        '<button id="end-turn-btn" style="padding:12px 24px;background:linear-gradient(45deg,#FFD700,#FFA500);border:none;border-radius:20px;font-weight:bold;color:#8B4513;cursor:pointer;font-size:16px;">End Turn</button>' +
-                    '</div>' +
-                '</div>' +
-            '</div>' +
-            '<div class="round-overlay hidden" id="round-overlay" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;z-index:10000;">' +
-                '<div class="round-overlay-content" style="text-align:center;max-width:600px;width:90%;">' +
-                    '<h2 class="victory-title" style="font-size:36px;color:#FFD700;margin-bottom:20px;">Round Complete!</h2>' +
-                    '<div class="upgrade-section">' +
-                        '<h3 class="upgrade-phase-title" id="phase-title" style="font-size:24px;color:#FFD700;margin-bottom:15px;">Upgrade a Card</h3>' +
-                        '<div class="upgrade-choices" id="upgrade-choices" style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap;"></div>' +
-                    '</div>' +
-                '</div>' +
-        '</div>';
-    }
-
-    getErrorHTML(message) {
-        return '<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#DC143C;padding:20px;text-align:center;">' +
-            '<h1>Error</h1>' +
-            '<p style="margin:20px 0;color:#ccc;">' + message + '</p>' +
-            '<button onclick="window.ArenaStateManager && ArenaStateManager.clearState(); window.location.reload();" style="background:linear-gradient(145deg,rgba(255,215,0,0.2),rgba(255,165,0,0.2));border:2px solid #FFD700;border-radius:8px;color:#FFD700;padding:12px 24px;cursor:pointer;font-size:16px;">Reset and Reload</button>' +
-        '</div>';
+        return '<div class="arena-adventure" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#FFD700;font-size:20px;">Failed to load arena. Please refresh.</div>';
     }
 
     async initializeManagers() {
@@ -485,10 +435,10 @@ class ArenaAdventureScreen extends BaseScreen {
         const shieldEl = el.querySelector('#player-shield');
         if (shieldEl) {
             if (shield > 0) {
-                shieldEl.style.display = '';
+                shieldEl.classList.remove('hidden');
                 shieldEl.textContent = '🛡️' + shield;
             } else {
-                shieldEl.style.display = 'none';
+                shieldEl.classList.add('hidden');
             }
         }
 
@@ -531,10 +481,6 @@ class ArenaAdventureScreen extends BaseScreen {
         }
     }
 
-    renderPlayerHand() {
-        this.playerHandComp.render(this.playerHand, this.currentMana);
-    }
-
     renderEnemies() {
         this.enemyBoard.renderEnemies(this.enemies);
         var firstAlive = null;
@@ -549,34 +495,12 @@ class ArenaAdventureScreen extends BaseScreen {
         }
     }
 
-    addToHistory(action, isPlayerAction) {
-        if (this.actionHistoryComp) {
-            this.actionHistoryComp.addEntry(action, isPlayerAction, this.currentTurn || 1);
-            this.actionHistory = this.actionHistoryComp.entries;
-        }
-    }
-
     shuffleArray(arr) {
         for (let i = arr.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [arr[i], arr[j]] = [arr[j], arr[i]];
         }
         return arr;
-    }
-
-    updateEndTurnButton() {
-        const endTurnButton = this.element.querySelector('#end-turn-btn');
-        if (!endTurnButton) return;
-        const hasPlayableCards = this.playerHand.some(card => card.mana <= this.currentMana);
-        if (hasPlayableCards) {
-            endTurnButton.classList.remove('no-plays-available');
-            endTurnButton.style.backgroundColor = '';
-            endTurnButton.style.borderColor = '';
-        } else {
-            endTurnButton.classList.add('no-plays-available');
-            endTurnButton.style.backgroundColor = 'rgba(34, 139, 34, 0.8)';
-            endTurnButton.style.borderColor = '#32CD32';
-        }
     }
 
     /* ------ EVENTS ------ */
@@ -955,57 +879,13 @@ class ArenaAdventureScreen extends BaseScreen {
     }
 
     damageEnemy(enemyId, damage) {
-        const enemy = this.enemies.find(e => e.id === enemyId);
-        if (!enemy || enemy.health <= 0) return;
+        var result = this.applyDamageToEnemy(enemyId, damage);
+        if (!result) return;
+        if (result.blocked || result.resurrected) return;
 
-        // Divine Shield: blocks all damage once
-        if (enemy.divineShieldActive) {
-            enemy.divineShieldActive = false;
-            this.addToHistory('\u{1F947} ' + enemy.name + '\'s Divine Shield blocks the spell!', false);
-            this.enemyBoard.addDamageEffect(enemyId);
-            return;
-        }
+        var enemy = result.enemy;
 
-        const el = this.enemyBoard.container.querySelector(`[data-enemy-id="${enemyId}"]`);
-        this.visualEffects.showDamageNumber(el, damage);
-        this.enemyBoard.addDamageEffect(enemyId);
-
-        // Crystal Golem: shield absorbs damage before health reduction
-        if (enemy.isBoss && enemy.bossMechanics && enemy.bossMechanics.type === 'crystal_golem' && enemy.bossMechanics.shield > 0) {
-            var absorbed = Math.min(enemy.bossMechanics.shield, damage);
-            enemy.bossMechanics.shield -= absorbed;
-            damage -= absorbed;
-            if (absorbed > 0) {
-                this.addToHistory('\u{1F9F0} ' + enemy.name + '\'s shield absorbs ' + absorbed + ' damage!', false);
-            }
-            if (damage <= 0) {
-                this.renderEnemies();
-                this.updateUI();
-                return;
-            }
-        }
-
-        enemy.health -= damage;
-
-        if (typeof checkAndTriggerEnrage === 'function' && checkAndTriggerEnrage(enemy)) {
-            this.addToHistory(enemy.art + ' ' + enemy.name + ' is ENRAGED! +2 ATK', false);
-        }
-
-        // Phoenix resurrection
-        if (enemy.health <= 0 && enemy.isBoss && enemy.bossMechanics && enemy.bossMechanics.type === 'ash_phoenix' && !enemy.resurrected) {
-            enemy.resurrected = true;
-            enemy.health = enemy.bossMechanics.resurrectHp;
-            enemy.maxHealth = enemy.bossMechanics.resurrectHp;
-            enemy.attack += enemy.bossMechanics.atkBonus;
-            this.renderEnemies();
-            this.updateUI();
-            this.visualEffects.createSpellImpact(el, 'fire');
-            this.addToHistory('\u{1F525} ' + enemy.name + ' rises from the ashes with ' + enemy.health + ' HP!', false);
-            return;
-        }
-
-        if (enemy.health <= 0) {
-            // Sacrifice: on death, buff a random ally
+        if (result.killed) {
             if (enemy.ability === 'sacrifice') {
                 var allies = this.enemies.filter(function(e) { return e.id !== enemy.id && !e.isDying && e.health > 0; });
                 if (allies.length > 0) {
@@ -1020,7 +900,6 @@ class ArenaAdventureScreen extends BaseScreen {
             this.arenaState.playerHealth = deathResult.health;
             this.arenaState.maxHealth = deathResult.maxHealth;
 
-            // Achievement tracking: enemy killed
             if (window.AchievementManager) {
                 AchievementManager.incrementStat('totalEnemiesKilled');
                 if (enemy.isBoss) {
@@ -1033,10 +912,11 @@ class ArenaAdventureScreen extends BaseScreen {
 
             enemy.isDying = true;
             this.soundManager?.play('enemy_death');
-            this.enemyBoard.startSimpleDeathEffect(enemyId, () => {
-                this.enemies = this.enemies.filter(e => e.id !== enemyId);
-                this.enemyBoard.removeEnemyElement(enemyId);
-                this.checkWinCondition();
+            var _this = this;
+            this.enemyBoard.startSimpleDeathEffect(enemyId, function() {
+                _this.enemies = _this.enemies.filter(function(e) { return e.id !== enemyId; });
+                _this.enemyBoard.removeEnemyElement(enemyId);
+                _this.checkWinCondition();
             });
         } else {
             this.renderEnemies();
@@ -1089,157 +969,7 @@ class ArenaAdventureScreen extends BaseScreen {
         }, 400);
     }
 
-    processEnemyStatusEffects() {
-        if (!ElementalReactionsManager.isEnabled()) return;
-        const aliveEnemies = this.enemies.filter(e => !e.isDying && e.health > 0);
-        aliveEnemies.forEach(enemy => {
-            const result = ElementalReactionsManager.processTurnStart(enemy);
-            if (result.damage > 0) {
-                this.damageEnemy(enemy.id, result.damage);
-                const enemyEl = this.element.querySelector(`[data-enemy-id="${enemy.id}"]`);
-                if (enemyEl) {
-                    this.visualEffects.showDamageNumber(enemyEl, result.damage);
-                }
-                this.addToHistory(STATUS_EFFECTS.burning.icon + ' ' + enemy.name + ' takes ' + result.damage + ' burn damage', false);
-            }
-            this.enemyBoard.updateStatusOverlay(enemy.id, enemy);
-        });
-    }
-
-    processEnemyAbilities() {
-        var _this = this;
-        var healers = this.enemies.filter(function(e) {
-            return e.ability === 'healer' && !e.isDying && e.health > 0 && !e.isBoss;
-        });
-        healers.forEach(function(healer) {
-            var target = typeof getBestHealTarget === 'function' ? getBestHealTarget(_this.enemies) : null;
-            if (target && target.health < target.maxHealth) {
-                target.health = Math.min(target.maxHealth, target.health + 2);
-                _this.addToHistory(healer.art + ' ' + healer.name + ' heals ' + target.name + ' for 2', false);
-                _this.enemyBoard.updateStatusOverlay(target.id, target);
-            }
-        });
-        var summoners = this.enemies.filter(function(e) {
-            return e.ability === 'summoner' && !e.isDying && e.health > 0 && !e.isBoss;
-        });
-        summoners.forEach(function(summoner) {
-            if (typeof createSummonMinion === 'function') {
-                var minion = createSummonMinion(_this.enemyIdCounter);
-                _this.enemyIdCounter++;
-                _this.enemies.push(minion);
-                _this.addToHistory(summoner.art + ' ' + summoner.name + ' summons a ' + minion.name, false);
-            }
-        });
-        if (healers.length > 0 || summoners.length > 0) {
-            this.renderEnemies();
-        }
-    }
-
     /* ------ BOSS MECHANICS ------ */
-
-    processBossPreMechanics() {
-        var boss = this.enemies.find(function(e) { return e.isBoss && !e.isDying; });
-        if (!boss) return;
-
-        boss.skipAttack = false;
-        var mech = boss.bossMechanics;
-        if (!mech) return;
-
-        switch (mech.type) {
-            case 'dark_mage':
-                boss.health = Math.min(boss.maxHealth, boss.health + mech.healPerTurn);
-                this.enemyBoard.updateEnemyHealth(boss.id, boss.health, boss.maxHealth);
-                this.updateUI();
-                this.addToHistory(boss.art + ' ' + boss.name + ' heals ' + mech.healPerTurn + ' HP', false);
-                break;
-
-            case 'dragon':
-                boss.attack += mech.attackRamp;
-                this.renderEnemies();
-                this.updateUI();
-                this.addToHistory(boss.art + ' ' + boss.name + ' rampages! ATK rises to ' + boss.attack, false);
-                break;
-
-            case 'ash_phoenix':
-                if (boss.resurrected) {
-                    this.arenaState.playerHealth -= mech.burnPerTurn;
-                    var heroEl = this.element.querySelector('.hero-portrait');
-                    if (heroEl) this.visualEffects.showDamageNumber(heroEl, mech.burnPerTurn);
-                    this.updateUI();
-                    this.addToHistory('\u{1F525} Phoenix\'s burning aura deals ' + mech.burnPerTurn + ' damage!', false);
-                }
-                break;
-
-            case 'crystal_golem':
-                mech.shield = Math.min(10, (mech.shield || 0) + mech.shieldPerTurn);
-                this.renderEnemies();
-                this.updateUI();
-                this.addToHistory('\u{1F9F0} ' + boss.name + '\'s crystal shield strengthens! (' + mech.shield + ')', false);
-                break;
-
-            case 'mind_specter':
-                if (this.playerHand.length > mech.minHandSize) {
-                    var discardIdx = Math.floor(Math.random() * this.playerHand.length);
-                    var discarded = this.playerHand.splice(discardIdx, 1)[0];
-                    this.renderPlayerHand();
-                    this.updateUI();
-                    this.addToHistory('\u{1F47B} ' + boss.name + ' steals ' + discarded.name + ' from your hand!', false);
-                }
-                break;
-
-            case 'venom_spitter':
-                boss.venomStacks = (boss.venomStacks || 0) + 1;
-                this.arenaState.playerHealth -= boss.venomStacks;
-                this.renderEnemies();
-                this.updateUI();
-                this.addToHistory('\u{1F40D} Venom burns for ' + boss.venomStacks + ' damage!', false);
-                break;
-        }
-    }
-
-    processBossPostMechanics() {
-        var boss = this.enemies.find(function(e) { return e.isBoss && !e.isDying; });
-        if (!boss) return;
-
-        var mech = boss.bossMechanics;
-        if (!mech) return;
-
-        switch (mech.type) {
-            case 'skeleton_king':
-                var bossIndex = this.enemies.indexOf(boss);
-                if (bossIndex >= 0) {
-                    // Left skeleton
-                    this.enemies.splice(bossIndex, 0, {
-                        id: this.enemyIdCounter++, name: 'Skeleton', art: '\u{1F480}',
-                        health: 1, maxHealth: 1, attack: 1, isDying: false
-                    });
-                    // Right skeleton (boss shifted right by 1 after splice)
-                    this.enemies.splice(bossIndex + 2, 0, {
-                        id: this.enemyIdCounter++, name: 'Skeleton', art: '\u{1F480}',
-                        health: 1, maxHealth: 1, attack: 1, isDying: false
-                    });
-                }
-                this.renderEnemies();
-                this.addToHistory(boss.art + ' ' + boss.name + ' summons 2 Skeletons!', false);
-                break;
-
-            case 'crystal_golem':
-                if (mech.shield > 0) {
-                    var reflectDmg = Math.min(mech.reflectMax, Math.ceil(mech.shield / 2));
-                    this.arenaState.playerHealth -= reflectDmg;
-                    var heroEl = this.element.querySelector('.hero-portrait');
-                    if (heroEl) this.visualEffects.showDamageNumber(heroEl, reflectDmg);
-                    this.updateUI();
-                    this.addToHistory('\u{1F9F0} Crystal shield reflects ' + reflectDmg + ' damage!', false);
-                }
-                break;
-
-            case 'venom_spitter':
-                boss.venomStacks = (boss.venomStacks || 0) + 1;
-                this.addToHistory('\u{1F40D} Venom intensifies! (' + boss.venomStacks + ' stacks)', false);
-                break;
-        }
-    }
 
 
 
@@ -1265,34 +995,6 @@ class ArenaAdventureScreen extends BaseScreen {
             this.visualEffects.showManaBoostEffect(this.element.querySelector('#current-mana'));
         }
         this.addToHistory('\u{1F489} Sacrifice 2 HP for 1 Mana', true);
-    }
-
-    _updateArchimageCounter() {
-        var counterEl = this.element.querySelector('#spell-counter');
-        if (!counterEl) return;
-        if (ClassManager.getActiveClassId() === 'archimage') {
-            var progress = ClassManager.getSpellCountProgress();
-            counterEl.textContent = progress + '/3';
-            counterEl.style.display = '';
-        } else {
-            counterEl.style.display = 'none';
-        }
-    }
-
-    _updateHpToManaButton() {
-        var btn = this.element.querySelector('#hp-to-mana-btn');
-        if (!btn) return;
-        if (ClassManager.getActiveClassId() === 'ombrelumiere') {
-            btn.style.display = '';
-            var canUse = ClassManager.canUseHpToMana() && this.arenaState && this.arenaState.playerHealth > 2 && this.currentMana < 10;
-            if (canUse) {
-                btn.classList.remove('disabled');
-            } else {
-                btn.classList.add('disabled');
-            }
-        } else {
-            btn.style.display = 'none';
-        }
     }
 
     startPlayerTurn() {
@@ -1372,7 +1074,6 @@ class ArenaAdventureScreen extends BaseScreen {
         this.phase = 'add_card';
         const overlay = this.element.querySelector('#round-overlay');
         overlay.classList.remove('hidden');
-        overlay.style.display = '';
 
         overlay.querySelector('#heal-amount').textContent = '+' + healAmount;
 

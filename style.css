@@ -187,4 +187,55 @@ body {
     animation: healingNumber 1.5s ease-out forwards;
 }
 
+.hidden { display: none !important; }
+
+/* Screen message system */
+.screen-message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 15px 25px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    z-index: 10001;
+    text-align: center;
+    border: 2px solid #FFD700;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    min-width: 200px;
+    max-width: 400px;
+    animation: screenMessageSlideIn 0.3s ease-out;
+}
+.screen-message.error {
+    background: #DC143C;
+    border-color: #DC143C;
+    color: #fff;
+}
+.screen-message.success {
+    background: #32CD32;
+    border-color: #32CD32;
+    color: #000;
+}
+.screen-message.warning {
+    background: #FFA500;
+    border-color: #FFA500;
+    color: #000;
+}
+.screen-message.info {
+    background: #FFD700;
+    border-color: #FFD700;
+    color: #000;
+}
+
+@keyframes screenMessageSlideIn {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes screenMessageSlideOut {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+}
+
 /* All game-specific styles (cards, player area, sidebars, etc.) are now in screen-specific CSS files */

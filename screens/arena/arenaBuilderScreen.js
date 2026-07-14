@@ -14,8 +14,6 @@ class ArenaBuilderScreen extends BaseScreen {
         this.ARENA_DECK_SIZE = 10;
         this.CARDS_PER_CHOICE = 3;
         
-        // Arena state key for localStorage
-        this.ARENA_STATE_KEY = 'arenaBuilderState';
         this.chosenClassId = null;
     }
 
@@ -40,45 +38,7 @@ class ArenaBuilderScreen extends BaseScreen {
             }
         } catch (error) {
             console.error('Failed to load arena builder template:', error);
-            // Fallback to basic HTML if template loading fails
-            this.element.innerHTML = `
-                <div class="arena-builder">
-                    <div class="arena-builder-header">
-                        <button class="header-btn back-btn">Back</button>
-                        <h1>Arena Builder</h1>
-                        <button class="header-btn new-arena-btn">New Arena</button>
-                    </div>
-                    <div class="arena-builder-content">
-                        <div class="card-selection-area">
-                            <div id="card-selection-panel">
-                                <h2>Choose Your Card</h2>
-                                <div id="card-choices"></div>
-                            </div>
-                            <div id="arena-complete-panel" style="display: none;">
-                                <h2>Arena Complete!</h2>
-                                <button id="start-arena-btn">START ARENA</button>
-                            </div>
-                        </div>
-                        <div class="arena-deck-panel">
-                            <div class="arena-progress">
-                                <h3>Arena Progress</h3>
-                                <span id="arena-card-count">0/10</span>
-                                <div class="progress-bar">
-                                    <div id="progress-fill"></div>
-                                </div>
-                            </div>
-                            <div class="arena-cards-section">
-                                <h3>Current Cards</h3>
-                                <div id="arena-cards-list"></div>
-                            </div>
-                            <div class="mana-curve-section">
-                                <h3>Mana Curve</h3>
-                                <div id="mana-chart"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
+            this.element.innerHTML = '<div class="arena-builder"><div class="arena-builder-header"><h1>Arena Builder</h1></div><div class="arena-builder-content"><p class="error-message">Failed to load arena builder. Please try again.</p></div></div>';
         }
         
         // Initialize card manager
@@ -156,41 +116,34 @@ class ArenaBuilderScreen extends BaseScreen {
     }
 
     loadArenaState() {
-        const savedState = localStorage.getItem(this.ARENA_STATE_KEY);
+        const state = ArenaStateManager.getState();
         
-        if (savedState) {
-            try {
-                const state = JSON.parse(savedState);
-                
-                // If in adventure phase, redirect to adventure screen
-                if (state.phase === 'adventure') {
-                    this.navigateTo('arena-adventure');
-                    return;
-                }
+        if (state) {
+            // If in adventure phase, redirect to adventure screen
+            if (state.phase === 'adventure') {
+                this.navigateTo('arena-adventure');
+                return;
+            }
 
-                // If completed, start fresh
-                if (state.phase === 'completed') {
-                    this.startNewArena();
-                    return;
-                }
-                
-                this.arenaCards = state.arenaCards || [];
-                this.chosenClassId = state.chosenClass || null;
-                this.isArenaComplete = this.arenaCards.length >= this.ARENA_DECK_SIZE;
-                
-                // Show resume button if there's a saved arena
-                const resumeBtn = this.element.querySelector('.resume-arena-btn');
-                if (resumeBtn && this.arenaCards.length > 0) {
-                    resumeBtn.style.display = 'flex';
-                }
-                
-                // Generate new choices if arena is not complete
-                if (!this.isArenaComplete) {
-                    this.generateNewChoices();
-                }
-            } catch (error) {
-                console.error('Failed to load arena state:', error);
+            // If completed, start fresh
+            if (state.phase === 'completed') {
                 this.startNewArena();
+                return;
+            }
+            
+            this.arenaCards = state.arenaCards || [];
+            this.chosenClassId = state.chosenClass || null;
+            this.isArenaComplete = this.arenaCards.length >= this.ARENA_DECK_SIZE;
+            
+            // Show resume button if there's a saved arena
+            const resumeBtn = this.element.querySelector('.resume-arena-btn');
+            if (resumeBtn && this.arenaCards.length > 0) {
+                resumeBtn.classList.remove('hidden');
+            }
+            
+            // Generate new choices if arena is not complete
+            if (!this.isArenaComplete) {
+                this.generateNewChoices();
             }
         } else {
             this.startNewArena();
@@ -198,13 +151,12 @@ class ArenaBuilderScreen extends BaseScreen {
     }
 
     saveArenaState() {
-        const state = {
+        ArenaStateManager.saveState({
             arenaCards: this.arenaCards,
             phase: 'builder',
             chosenClass: this.chosenClassId,
             timestamp: Date.now()
-        };
-        localStorage.setItem(this.ARENA_STATE_KEY, JSON.stringify(state));
+        });
     }
 
     startNewArena(classId) {
@@ -216,7 +168,7 @@ class ArenaBuilderScreen extends BaseScreen {
         // Hide resume button
         const resumeBtn = this.element.querySelector('.resume-arena-btn');
         if (resumeBtn) {
-            resumeBtn.style.display = 'none';
+            resumeBtn.classList.add('hidden');
         }
         
         this.generateNewChoices();
@@ -321,7 +273,7 @@ class ArenaBuilderScreen extends BaseScreen {
         
         if (fillElement) {
             const percentage = (this.arenaCards.length / this.ARENA_DECK_SIZE) * 100;
-            fillElement.style.width = `${percentage}%`;
+            fillElement.style.setProperty('--progress-width', `${percentage}%`);
         }
     }
 
@@ -329,21 +281,7 @@ class ArenaBuilderScreen extends BaseScreen {
         const listElement = this.element.querySelector('#arena-cards-list');
         if (!listElement) return;
         
-        // Group cards by ID and count
-        const cardCounts = {};
-        this.arenaCards.forEach(card => {
-            cardCounts[card.id] = (cardCounts[card.id] || 0) + 1;
-        });
-        
-        // Unique cards sorted by mana then name
-        const uniqueCards = Object.keys(cardCounts).map(cardId => {
-            const card = this.arenaCards.find(c => c.id === cardId);
-            return { ...card, count: cardCounts[cardId] };
-        }).sort((a, b) => {
-            if (a.mana !== b.mana) return a.mana - b.mana;
-            return a.name.localeCompare(b.name);
-        });
-        
+        const uniqueCards = CardListUtils.groupAndSortCards(this.arenaCards);
         listElement.innerHTML = uniqueCards.map(card => `
             <div class="arena-card-item">
                 <span class="arena-card-icon">${card.art}</span>
@@ -358,14 +296,8 @@ class ArenaBuilderScreen extends BaseScreen {
         const chartElement = this.element.querySelector('#mana-chart');
         if (!chartElement) return;
         
-        // Calculate mana distribution
-        const manaCounts = [0, 0, 0, 0, 0, 0, 0]; // 0-6+ mana
-        this.arenaCards.forEach(card => {
-            const mana = Math.min(card.mana, 6);
-            manaCounts[mana]++;
-        });
+        const manaCounts = ManaCurveUtils.calculateDistribution(this.arenaCards);
         
-        // Create mana bars
         chartElement.innerHTML = '';
         manaCounts.forEach((count, mana) => {
             const bar = document.createElement('div');
@@ -373,7 +305,7 @@ class ArenaBuilderScreen extends BaseScreen {
             
             const maxHeight = 60;
             const height = this.arenaCards.length > 0 ? (count / Math.max(...manaCounts)) * maxHeight : 4;
-            bar.style.height = `${Math.max(height, 4)}px`;
+            bar.style.setProperty('--bar-height', `${Math.max(height, 4)}px`);
             
             bar.innerHTML = `
                 <span class="mana-bar-count">${count}</span>
@@ -388,16 +320,16 @@ class ArenaBuilderScreen extends BaseScreen {
         const selectionPanel = this.element.querySelector('#card-selection-panel');
         const completePanel = this.element.querySelector('#arena-complete-panel');
         
-        if (selectionPanel) selectionPanel.style.display = 'flex';
-        if (completePanel) completePanel.style.display = 'none';
+        if (selectionPanel) selectionPanel.classList.remove('hidden');
+        if (completePanel) completePanel.classList.add('hidden');
     }
 
     showArenaComplete() {
         const selectionPanel = this.element.querySelector('#card-selection-panel');
         const completePanel = this.element.querySelector('#arena-complete-panel');
         
-        if (selectionPanel) selectionPanel.style.display = 'none';
-        if (completePanel) completePanel.style.display = 'flex';
+        if (selectionPanel) selectionPanel.classList.add('hidden');
+        if (completePanel) completePanel.classList.remove('hidden');
     }
 
     renderCardChoices() {
@@ -432,7 +364,7 @@ class ArenaBuilderScreen extends BaseScreen {
             runResult: null,
             timestamp: Date.now()
         };
-        localStorage.setItem(this.ARENA_STATE_KEY, JSON.stringify(arenaState));
+        ArenaStateManager.saveState(arenaState);
         this.navigateTo('arena-adventure');
     }
 
