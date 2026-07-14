@@ -10,14 +10,11 @@ Priority: P1 = critical quick wins, P2 = important refactors, P3 = polish.
 
 | # | Action | Effort | Est. Lines Removed | Status |
 |---|--------|--------|--------------------|--------|
-| A1 | Call `loadSharedCSS()` + `createSharedComponents()` from both subclasses | S | -80 | done |
-| A2 | Remove dead code: `enemyAttackPhase()`, `getExtraCSSFiles()`, `TESTING_MODE`, commented-out registrations | S | -30 | done |
-| A3 | Extract mainMenuScreen inline CSS (4 style blocks, 652 lines removed from JS, 330 added to CSS) | M | -322 | done |
-| A4 | Extract mainMenuScreen inline HTML dialogs (3 overlays, ~60 lines) to template files | M | -60 | pending |
+| A4 | Extract mainMenuScreen inline HTML dialogs (3 overlays, ~60 lines) to template files | M | -60 | done |
 | A5 | Extract app.js loading screen + error screen HTML/CSS to templates | M | -88 | pending |
 | A6 | Extract screenManager.js global styles (79 lines) to CSS file | S | -79 | pending |
 | A7 | Use `addEventListenerSafe` in mainMenuScreen for dynamically created overlays | S | - | pending |
-| | **Total Category A** | | **~659 lines** | |
+| | **Total Category A remaining** | | **~227 lines** | |
 
 ## Category B: Combat Logic Extraction (P2)
 

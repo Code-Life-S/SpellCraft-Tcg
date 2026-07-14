@@ -290,26 +290,10 @@ class MainMenuScreen extends BaseScreen {
 
     async showAdventureChoiceDialog(state) {
         var progress = 'Wave ' + (state.currentWave || 1);
-
+        var html = await window.templateLoader.loadHTML('screens/mainmenu/adventureChoiceDialog.html');
         var overlay = document.createElement('div');
-        overlay.className = 'adventure-choice-overlay';
-        overlay.innerHTML = `
-            <div class="adventure-choice-panel">
-                <h2>Adventure Mode</h2>
-                <div class="adventure-choice-info">
-                    <span class="adventure-choice-progress">${progress}</span>
-                </div>
-                <div class="adventure-choice-buttons">
-                    <button class="adventure-choice-btn primary" id="adventure-continue">
-                        <span class="btn-text">Continue</span>
-                    </button>
-                    <button class="adventure-choice-btn danger" id="adventure-new-run">
-                        <span class="btn-text">New Adventure</span>
-                    </button>
-                </div>
-                <button class="adventure-choice-btn cancel" id="adventure-cancel">Cancel</button>
-            </div>
-        `;
+        overlay.innerHTML = html.replace('{{progress}}', progress);
+        overlay = overlay.firstElementChild;
 
         document.body.appendChild(overlay);
 
@@ -358,31 +342,23 @@ class MainMenuScreen extends BaseScreen {
         }
         
         // Create deck selection overlay
-        const overlay = document.createElement('div');
-        overlay.className = 'deck-selection-overlay';
-        overlay.innerHTML = `
-            <div class="deck-selection-panel">
-                <h2>Choose Your Deck</h2>
-                <div class="deck-selection-list" id="deck-selection-list">
-                    ${availableDecks.map(deck => {
-                        var cls = window.getClassById && deck.class ? window.getClassById(deck.class) : null;
-                        var classIcon = cls ? cls.art : '?';
-                        return '<div class="deck-selection-item" data-deck-id="' + deck.id + '">' +
-                            '<div class="deck-selection-name">' + deck.name + '</div>' +
-                            '<div class="deck-selection-info">' +
-                                this.calculateDeckSize(deck) + ' cards' +
-                                ' <span class="deck-class-icon">' + classIcon + '</span>' +
-                                (deck.isDefault ? ' (Default)' : ' (Custom)') +
-                            '</div>' +
-                        '</div>';
-                    }).join('')}
-                </div>
-                <div class="deck-selection-buttons">
-                    <button class="deck-selection-btn cancel" id="cancel-deck-selection">Cancel</button>
-                    <button class="deck-selection-btn confirm" id="confirm-deck-selection" disabled>Start Adventure</button>
-                </div>
-            </div>
-        `;
+        var deckListHtml = availableDecks.map(function(deck) {
+            var cls = window.getClassById && deck.class ? window.getClassById(deck.class) : null;
+            var classIcon = cls ? cls.art : '?';
+            return '<div class="deck-selection-item" data-deck-id="' + deck.id + '">' +
+                '<div class="deck-selection-name">' + deck.name + '</div>' +
+                '<div class="deck-selection-info">' +
+                    this.calculateDeckSize(deck) + ' cards' +
+                    ' <span class="deck-class-icon">' + classIcon + '</span>' +
+                    (deck.isDefault ? ' (Default)' : ' (Custom)') +
+                '</div>' +
+            '</div>';
+        }, this).join('');
+
+        var html = await window.templateLoader.loadHTML('screens/mainmenu/deckSelectionDialog.html');
+        var overlay = document.createElement('div');
+        overlay.innerHTML = html.replace('{{deckList}}', deckListHtml);
+        overlay = overlay.firstElementChild;
         
         // Add to page
         document.body.appendChild(overlay);
@@ -468,28 +444,10 @@ class MainMenuScreen extends BaseScreen {
         const cls = window.getClassById ? window.getClassById(state.chosenClass) : null;
         const classIcon = cls ? cls.art : '?';
 
-        const overlay = document.createElement('div');
-        overlay.className = 'arena-choice-overlay';
-        overlay.innerHTML = `
-            <div class="arena-choice-panel">
-                <h2>Arena Mode</h2>
-                <div class="arena-choice-info">
-                    <span class="arena-choice-class">${classIcon}</span>
-                    <span class="arena-choice-progress">${progress}</span>
-                </div>
-                <div class="arena-choice-buttons">
-                    <button class="arena-choice-btn primary" id="arena-continue">
-                        <span class="btn-icon">▶</span>
-                        <span class="btn-text">Continue</span>
-                    </button>
-                    <button class="arena-choice-btn danger" id="arena-new-arena">
-                        <span class="btn-icon">🔄</span>
-                        <span class="btn-text">New Arena</span>
-                    </button>
-                </div>
-                <button class="arena-choice-btn cancel" id="arena-cancel">Cancel</button>
-            </div>
-        `;
+        var html = await window.templateLoader.loadHTML('screens/mainmenu/arenaChoiceDialog.html');
+        var overlay = document.createElement('div');
+        overlay.innerHTML = html.replace('{{classIcon}}', classIcon).replace('{{progress}}', progress);
+        overlay = overlay.firstElementChild;
 
         document.body.appendChild(overlay);
 
