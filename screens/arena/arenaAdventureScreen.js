@@ -56,33 +56,7 @@ class ArenaAdventureScreen extends GameplayScreenBase {
             this.element.innerHTML = this.getFallbackHTML();
         }
 
-        // Load shared game CSS
-        try {
-            if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-                await window.templateLoader.loadCSS('screens/shared/gameCommon.css', 'screens-shared-gameCommon-css');
-            }
-        } catch (error) {
-            console.warn('Failed to load shared game CSS:', error);
-        }
-
-        // Load shared component CSS
-        const componentCSS = [
-            'screens/components/spell-card/spellCardComponent.css',
-            'screens/components/visual-effects/visualEffectsComponent.css',
-            'screens/components/enemy-board/enemyBoardComponent.css',
-            'screens/components/mulligan/mulligan.css',
-            'screens/components/game-header/gameHeaderComponent.css',
-            'screens/components/enemy-info-panel/enemyInfoPanelComponent.css'
-        ];
-        for (const cssPath of componentCSS) {
-            try {
-                if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-                    await window.templateLoader.loadCSS(cssPath, cssPath.replace(/[\/\.]/g, '-'));
-                }
-            } catch (error) {
-                console.warn('Failed to load component CSS:', error);
-            }
-        }
+        await this.loadSharedCSS();
 
         // Create shared component instances
         this.headerComp = new GameHeaderComponent({

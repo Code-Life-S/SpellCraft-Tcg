@@ -60,22 +60,6 @@ class GameplayScreenBase extends BaseScreen {
             }
         }
 
-        var extraCSS = this.getExtraCSSFiles();
-        if (extraCSS) {
-            for (var j = 0; j < extraCSS.length; j++) {
-                try {
-                    if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-                        await window.templateLoader.loadCSS(extraCSS[j], extraCSS[j].replace(/[\/\.]/g, '-'));
-                    }
-                } catch (error) {
-                    console.warn('Failed to load extra CSS:', error);
-                }
-            }
-        }
-    }
-
-    getExtraCSSFiles() {
-        return null;
     }
 
     createSharedComponents() {

@@ -477,3 +477,311 @@
         right: 10px;
     }
 }
+
+/* Adventure Choice Overlay */
+.adventure-choice-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeIn 0.3s ease-out;
+}
+.adventure-choice-panel {
+    background: linear-gradient(145deg, #1a1a2e, #16213e);
+    border: 2px solid #FFD700;
+    border-radius: 15px;
+    padding: 30px;
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+}
+.adventure-choice-panel h2 {
+    color: #FFD700;
+    margin: 0 0 20px 0;
+    font-size: 28px;
+}
+.adventure-choice-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 25px;
+    background: rgba(255,255,255,0.08);
+    padding: 12px 20px;
+    border-radius: 10px;
+}
+.adventure-choice-progress {
+    color: #87CEEB;
+    font-size: 16px;
+    font-weight: bold;
+}
+.adventure-choice-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+.adventure-choice-btn {
+    padding: 14px 20px;
+    border: 2px solid;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+.adventure-choice-btn.primary {
+    background: linear-gradient(145deg, rgba(255,215,0,0.2), rgba(255,165,0,0.2));
+    border-color: #FFD700;
+    color: #FFD700;
+}
+.adventure-choice-btn.primary:hover {
+    background: linear-gradient(145deg, rgba(255,215,0,0.4), rgba(255,165,0,0.4));
+    box-shadow: 0 5px 20px rgba(255,215,0,0.3);
+}
+.adventure-choice-btn.danger {
+    background: transparent;
+    border-color: #DC143C;
+    color: #DC143C;
+}
+.adventure-choice-btn.danger:hover {
+    background: rgba(220,20,60,0.2);
+    box-shadow: 0 5px 20px rgba(220,20,60,0.3);
+}
+.adventure-choice-btn.cancel {
+    background: transparent;
+    border-color: #888;
+    color: #888;
+    padding: 10px 20px;
+    font-size: 14px;
+    width: auto;
+    margin: 0 auto;
+}
+.adventure-choice-btn.cancel:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: #ccc;
+    color: #ccc;
+}
+
+/* Deck Selection Overlay */
+.deck-selection-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.deck-selection-panel {
+    background: linear-gradient(145deg, #1a1a2e, #16213e);
+    border: 2px solid #FFD700;
+    border-radius: 15px;
+    padding: 30px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.deck-selection-panel h2 {
+    color: #FFD700;
+    text-align: center;
+    margin: 0 0 20px 0;
+    font-size: 24px;
+}
+
+.deck-selection-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.deck-selection-item {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.deck-selection-item:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 215, 0, 0.5);
+}
+
+.deck-selection-item.selected {
+    background: rgba(255, 215, 0, 0.2);
+    border-color: #FFD700;
+}
+
+.deck-class-icon {
+    font-size: 16px;
+    margin-left: 8px;
+}
+.deck-selection-name {
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.deck-selection-info {
+    color: #ccc;
+    font-size: 14px;
+}
+
+.deck-selection-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.deck-selection-btn {
+    padding: 12px 24px;
+    border: 2px solid;
+    border-radius: 8px;
+    background: transparent;
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.deck-selection-btn.cancel {
+    border-color: #DC143C;
+    color: #DC143C;
+}
+
+.deck-selection-btn.cancel:hover {
+    background: #DC143C;
+    color: #fff;
+}
+
+.deck-selection-btn.confirm {
+    border-color: #32CD32;
+    color: #32CD32;
+}
+
+.deck-selection-btn.confirm:hover:not(:disabled) {
+    background: #32CD32;
+    color: #fff;
+}
+
+.deck-selection-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Arena Choice Overlay */
+.arena-choice-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeIn 0.3s ease-out;
+}
+.arena-choice-panel {
+    background: linear-gradient(145deg, #1a1a2e, #16213e);
+    border: 2px solid #FFD700;
+    border-radius: 15px;
+    padding: 30px;
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+}
+.arena-choice-panel h2 {
+    color: #FFD700;
+    margin: 0 0 20px 0;
+    font-size: 28px;
+}
+.arena-choice-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 25px;
+    background: rgba(255,255,255,0.08);
+    padding: 12px 20px;
+    border-radius: 10px;
+}
+.arena-choice-class {
+    font-size: 28px;
+}
+.arena-choice-progress {
+    color: #87CEEB;
+    font-size: 16px;
+    font-weight: bold;
+}
+.arena-choice-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+.arena-choice-btn {
+    padding: 14px 20px;
+    border: 2px solid;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+    font-family: inherit;
+}
+.arena-choice-btn .btn-icon { font-size: 20px; }
+.arena-choice-btn.primary {
+    background: linear-gradient(145deg, rgba(255,215,0,0.2), rgba(255,165,0,0.2));
+    border-color: #FFD700;
+    color: #FFD700;
+}
+.arena-choice-btn.primary:hover {
+    background: linear-gradient(145deg, rgba(255,215,0,0.4), rgba(255,165,0,0.4));
+    box-shadow: 0 5px 20px rgba(255,215,0,0.3);
+}
+.arena-choice-btn.danger {
+    background: transparent;
+    border-color: #DC143C;
+    color: #DC143C;
+}
+.arena-choice-btn.danger:hover {
+    background: rgba(220,20,60,0.2);
+    box-shadow: 0 5px 20px rgba(220,20,60,0.3);
+}
+.arena-choice-btn.cancel {
+    background: transparent;
+    border-color: #888;
+    color: #888;
+    padding: 10px 20px;
+    font-size: 14px;
+    width: auto;
+    margin: 0 auto;
+}
+.arena-choice-btn.cancel:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: #ccc;
+    color: #ccc;
+}

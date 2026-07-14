@@ -253,8 +253,6 @@ class SpellCasterApp {
         this.screenManager.registerScreen('deck-list', window.DeckListScreen);
         // Register achievements screen
         this.screenManager.registerScreen('achievements', window.AchievementsScreen);
-        // this.screenManager.registerScreen('options', OptionsScreen);
-        // this.screenManager.registerScreen('credits', CreditsScreen);
     }
 
     /**
@@ -272,17 +270,8 @@ class SpellCasterApp {
         await this.delay(300);
         this.hideInitialLoading();
         
-        // TESTING MODE: Skip menu and go directly to game
-        // TODO: Remove this testing code after debugging
-        const TESTING_MODE = false;
-        
-        if (TESTING_MODE) {
-            console.log('🧪 TESTING MODE: Going directly to game screen');
-            await this.screenManager.navigateToScreen('game');
-        } else {
-            // Navigate to main menu
-            await this.screenManager.navigateToScreen('mainmenu');
-        }
+        // Navigate to main menu
+        await this.screenManager.navigateToScreen('mainmenu');
     }
 
     /**
