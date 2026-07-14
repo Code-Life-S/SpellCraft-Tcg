@@ -9,6 +9,7 @@ class ScreenManager {
         this.previousScreen = null;
         this.isTransitioning = false;
         this.loadingStates = new Map();
+        this.stylesLoaded = false;
         
         // Screen container will be created dynamically
         this.screenContainer = null;
@@ -30,14 +31,23 @@ class ScreenManager {
         }
 
         try {
+            await this.loadStyles();
             this.createScreenContainer();
-            this.setupGlobalStyles();
             this.initialized = true;
             console.log('✅ ScreenManager ready');
         } catch (error) {
             console.error('❌ Failed to initialize ScreenManager:', error);
             throw error;
         }
+    }
+
+    /**
+     * Load global screen manager styles from external CSS file
+     */
+    async loadStyles() {
+        if (this.stylesLoaded) return;
+        await window.templateLoader.loadCSS('screens/screenManager.css', 'screenManagerStyles');
+        this.stylesLoaded = true;
     }
 
     /**

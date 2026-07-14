@@ -379,7 +379,7 @@ class MainMenuScreen extends BaseScreen {
         
         // Deck item selection
         overlay.querySelectorAll('.deck-selection-item').forEach(item => {
-            item.addEventListener('click', () => {
+            item.addEventListenerSafe('click', () => {
                 // Remove previous selection
                 overlay.querySelectorAll('.deck-selection-item').forEach(i => i.classList.remove('selected'));
                 
@@ -395,7 +395,7 @@ class MainMenuScreen extends BaseScreen {
         });
         
         // Cancel button
-        overlay.querySelector('#cancel-deck-selection').addEventListener('click', () => {
+        overlay.querySelector('#cancel-deck-selection').addEventListenerSafe('click', () => {
             document.body.removeChild(overlay);
             this.playButtonSound();
         });

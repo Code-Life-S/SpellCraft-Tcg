@@ -11,10 +11,10 @@ Priority: P1 = critical quick wins, P2 = important refactors, P3 = polish.
 | # | Action | Effort | Est. Lines Removed | Status |
 |---|--------|--------|--------------------|--------|
 | A4 | Extract mainMenuScreen inline HTML dialogs (3 overlays, ~60 lines) to template files | M | -60 | done |
-| A5 | Extract app.js loading screen + error screen HTML/CSS to templates | M | -88 | pending |
-| A6 | Extract screenManager.js global styles (79 lines) to CSS file | S | -79 | pending |
-| A7 | Use `addEventListenerSafe` in mainMenuScreen for dynamically created overlays | S | - | pending |
-| | **Total Category A remaining** | | **~227 lines** | |
+| A5 | Extract app.js loading screen + error screen HTML/CSS to templates | M | -88 | done |
+| A6 | Extract screenManager.js global styles (79 lines) to CSS file | S | -79 | done |
+| A7 | Use `addEventListenerSafe` in mainMenuScreen for dynamically created overlays | S | - | done |
+| | **Total Category A remaining** | | **0 lines** | |
 
 ## Category B: Combat Logic Extraction (P2)
 
