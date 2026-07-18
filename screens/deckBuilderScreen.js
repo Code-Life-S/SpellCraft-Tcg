@@ -216,7 +216,6 @@ class DeckBuilderScreen extends BaseScreen {
         this.updateDeckCardsList();
         this.updateManaChart();
         this.updateSpellGrid(); // Update spell grid to reflect new card counts
-        this.showMessage(`Added ${spell.name} to deck`, 'success');
     }
 
     removeCardFromDeck(spellId) {
@@ -227,7 +226,6 @@ class DeckBuilderScreen extends BaseScreen {
             this.updateDeckCardsList();
             this.updateManaChart();
             this.updateSpellGrid(); // Update spell grid to reflect new card counts
-            this.showMessage(`Removed ${removedCard.name} from deck`, 'info');
         }
     }
 
@@ -429,7 +427,6 @@ class DeckBuilderScreen extends BaseScreen {
         this.updateDeckCardsList();
         this.updateManaChart();
         this.updateSpellGrid(); // Update spell grid to clear any indicators
-        this.showMessage('New deck created!', 'success');
     }
 
     loadDecks() {

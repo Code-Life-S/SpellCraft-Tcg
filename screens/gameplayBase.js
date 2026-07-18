@@ -380,6 +380,288 @@ class GameplayScreenBase extends BaseScreen {
                 break;
         }
     }
+
+    /**
+     * End the current player turn and start the enemy attack phase.
+     * Shared by GameScreen and ArenaAdventureScreen. Subclasses provide
+     * combat options via getCombatOptions() and mode-specific hooks.
+     */
+    endTurn() {
+        if (this.gameState !== 'playing' || !this.isPlayerTurn) return;
+
+        this.isPlayerTurn = false;
+
+        if (typeof this.updateGameStatus === 'function') {
+            this.updateGameStatus('Enemy Turn');
+        }
+
+        const endTurnBtn = this.element.querySelector('#end-turn') || this.element.querySelector('#end-turn-btn');
+        if (endTurnBtn) endTurnBtn.disabled = true;
+
+        this.selectedCard = null;
+        if (this.playerHandComp) this.playerHandComp.deselectAll();
+        if (this.enemyBoard && typeof this.enemyBoard.disableTargeting === 'function') {
+            this.enemyBoard.disableTargeting();
+        }
+
+        // Toggle shroud for enemies with Camouflage ability
+        this.enemies.forEach(function(e) {
+            if (e.ability === 'shroud') {
+                e.shrouded = !e.shrouded;
+            }
+        });
+        if (this.enemyBoard && typeof this.enemyBoard.updateAllStatusOverlays === 'function') {
+            this.enemyBoard.updateAllStatusOverlays(this.enemies);
+        }
+
+        // Subclass may handle the "no alive enemies" case (e.g. wave complete)
+        if (typeof this.onEndTurnWithNoEnemies === 'function') {
+            const aliveEnemies = this.enemies.filter(function(e) {
+                return !e.isDying && e.health > 0;
+            });
+            if (aliveEnemies.length === 0) {
+                this.onEndTurnWithNoEnemies();
+                return;
+            }
+        }
+
+        const options = typeof this.getCombatOptions === 'function' ? this.getCombatOptions() : {};
+        const delay = typeof this.getEndTurnDelay === 'function' ? this.getEndTurnDelay() : 400;
+        const _this = this;
+        setTimeout(function() {
+            CombatEngineComponent.executeEnemyAttackPhase(_this, options);
+        }, delay);
+    }
+
+    /**
+     * Start a new player turn. Shared by GameScreen and ArenaAdventureScreen.
+     */
+    startNewTurn() {
+        // Achievement tracking: check max spells cast last turn
+        if (window.AchievementManager) {
+            var spellsThisTurn = this._spellsCastThisTurn || 0;
+            var maxSpells = AchievementManager.getCombatStat('maxSpellsInOneTurn') || 0;
+            if (spellsThisTurn > maxSpells) {
+                AchievementManager.setCombatStat('maxSpellsInOneTurn', spellsThisTurn);
+            }
+        }
+
+        // Reset per-turn counters
+        this._spellsCastThisTurn = 0;
+        this._combatEnemiesFrozenThisTurn = 0;
+
+        // Reset per-turn class state
+        ClassManager.resetPerTurnState();
+
+        const onTurnStart = typeof this.getOnTurnStart === 'function' ? this.getOnTurnStart() : null;
+        CombatEngineComponent.startTurn(this, {
+            maxManaCap: 10,
+            onTurnStart: onTurnStart
+        });
+    }
+
+    /**
+     * Handle a click on a hand card. Shared by GameScreen and ArenaAdventureScreen.
+     * Subclasses customize selection behavior via onCardSelected().
+     */
+    handleCardClick(cardElement) {
+        if (this.gameState !== 'playing' || !this.isPlayerTurn) return;
+
+        const handIndex = parseInt(cardElement.dataset.handIndex);
+        const card = this.playerHand[handIndex];
+        if (!card) return;
+
+        // Deja Vu check: can't be used if no previous spell was cast
+        if (card.recall && !this._lastSpellCast) {
+            this.showMessage('No previous spell to recall!');
+            return;
+        }
+
+        if (card.mana > this.currentMana) {
+            this.showMessage('Not enough mana! Need ' + card.mana + ', have ' + this.currentMana);
+            return;
+        }
+
+        this.selectedCard = card;
+        this.selectedCardIndex = handIndex;
+        this.playerHandComp.selectCard(handIndex);
+
+        if (typeof this.onCardSelected === 'function') {
+            this.onCardSelected(card, handIndex);
+        }
+    }
+
+    /**
+     * Handle a click on an enemy. Shared by GameScreen and ArenaAdventureScreen.
+     * Subclasses customize the cast trigger via onEnemyTargeted().
+     */
+    handleEnemyClick(enemyElement) {
+        var enemyId = parseInt(enemyElement.dataset.enemyId);
+        var clickedEnemy = this.enemies.find(function(e) {
+            return e.id === enemyId;
+        });
+
+        if (this.selectedCard && this.selectedCard.targetType === 'single') {
+            // Camouflage: shrouded enemies cannot be targeted
+            if (clickedEnemy && clickedEnemy.shrouded) {
+                this.showMessage('This enemy is camouflaged and cannot be targeted!');
+                return;
+            }
+
+            if (typeof hasActiveProvoker === 'function' && hasActiveProvoker(this.enemies)) {
+                // Block clicks on non-provoker enemies; allow clicking any provoker
+                if (clickedEnemy && clickedEnemy.ability !== 'provoke') {
+                    this.showMessage('This enemy is protected by Provocation!');
+                    return;
+                }
+            }
+
+            this.enemyBoard.addTargetSelectionEffect(enemyId);
+            this.disableEnemyTargeting();
+            this.playerHandComp.deselectAll();
+
+            if (typeof this.onEnemyTargeted === 'function') {
+                this.onEnemyTargeted(clickedEnemy, enemyId);
+            } else {
+                this.castSpell(this.selectedCard, this.selectedCardIndex, enemyId);
+            }
+        } else {
+            // No spell selected: update info panel with clicked enemy
+            if (clickedEnemy && this.enemyInfoPanel) {
+                this.enemyInfoPanel.update(clickedEnemy);
+            }
+        }
+    }
+
+    /**
+     * Enable enemy targeting, handling Provocation and Camouflage (shroud).
+     * Shared by GameScreen and ArenaAdventureScreen.
+     */
+    enableEnemyTargeting() {
+        if (typeof hasActiveProvoker === 'function' && hasActiveProvoker(this.enemies)) {
+            var provoker = this.enemies.find(function(e) {
+                return e.ability === 'provoke' && !e.isDying && e.health > 0;
+            });
+            if (provoker) {
+                this.enemyBoard.enableTargetingForEnemy(provoker.id);
+                if (typeof this.showTargetingInstruction === 'function') {
+                    this.showTargetingInstruction('This enemy has Provocation! Target it first!');
+                }
+                return;
+            }
+        }
+        this.enemyBoard.enableTargeting();
+        // Remove targeting from shrouded enemies (Camouflage)
+        var _this = this;
+        this.enemies.forEach(function(e) {
+            if (e.shrouded) {
+                var el = _this.enemyBoard.container.querySelector('[data-enemy-id="' + e.id + '"]');
+                if (el) el.classList.remove('targetable');
+            }
+        });
+    }
+
+    disableEnemyTargeting() {
+        if (this.enemyBoard && typeof this.enemyBoard.disableTargeting === 'function') {
+            this.enemyBoard.disableTargeting();
+        }
+        if (typeof this.hideTargetingInstruction === 'function') {
+            this.hideTargetingInstruction();
+        }
+    }
+
+    /**
+     * Default targeting instruction: fall back to a message so subclasses
+     * that don't render a banner (e.g. ArenaAdventureScreen) still inform the player.
+     */
+    showTargetingInstruction(message) {
+        if (typeof this.showMessage === 'function') {
+            this.showMessage(message);
+        }
+    }
+
+    hideTargetingInstruction() {
+        // No-op by default; subclasses may render a banner.
+    }
+
+    /**
+     * Resolve casting a card. Shared by GameScreen and ArenaAdventureScreen.
+     * Subclasses customize visuals via onCastVisuals() and post-resolution
+     * logic via onAfterCast().
+     */
+    castSpell(card, handIndex, targetEnemyId = null) {
+        const cardElement = this.element.querySelector(`[data-hand-index="${handIndex}"]`);
+        this.playerHandComp.addCastingEffect(handIndex);
+
+        this.soundManager?.playSpellSound(card.id, 'cast');
+
+        // Subclass-specific casting visuals (trail, extra sound, etc.)
+        if (typeof this.onCastVisuals === 'function') {
+            this.onCastVisuals(card, handIndex, targetEnemyId, cardElement);
+        }
+
+        // Deduct mana
+        this.currentMana -= card.mana;
+
+        // Track last spell cast (before this card is removed from hand)
+        if (!card.recall) {
+            this._lastSpellCast = card;
+        }
+
+        // Archimage: increment spell counter
+        ClassManager.incrementSpellCount();
+
+        // Achievement tracking: spell cast
+        this._spellsCastThisTurn = (this._spellsCastThisTurn || 0) + 1;
+        if (window.AchievementManager) {
+            AchievementManager.incrementStat('totalSpellsCast');
+        }
+
+        // Clear selection
+        this.selectedCard = null;
+        this.selectedCardIndex = null;
+        if (this.playerHandComp) this.playerHandComp.deselectAll();
+        this.disableEnemyTargeting();
+
+        const _this = this;
+        setTimeout(function() {
+            _this.applySpellEffect(card, targetEnemyId);
+
+            if (typeof _this.onAfterCast === 'function') {
+                _this.onAfterCast(card, handIndex, targetEnemyId);
+            }
+
+            // Remove card from hand after effect
+            _this.playerHand.splice(handIndex, 1);
+            _this.renderPlayerHand();
+            _this.updateUI();
+            if (typeof _this.updateDeckTracker === 'function') {
+                _this.updateDeckTracker();
+            }
+
+            // Archimage: update counter display
+            if (ClassManager.getActiveClassId() === 'archimage') {
+                _this._updateArchimageCounter();
+            }
+
+            // Auto-end turn if player has no playable cards left
+            const hasPlayableCard = _this.playerHand.some(function(c) { return c.mana <= _this.currentMana; });
+            if (!hasPlayableCard && _this.isPlayerTurn && _this.gameState === 'playing') {
+                setTimeout(function() {
+                    _this.endTurn();
+                }, _this.getAutoEndTurnDelay());
+            }
+        }, _this.getCastResolutionDelay());
+    }
+
+    getCastResolutionDelay() {
+        return 400;
+    }
+
+    getAutoEndTurnDelay() {
+        return 800;
+    }
+
 }
 
 window.GameplayScreenBase = GameplayScreenBase;

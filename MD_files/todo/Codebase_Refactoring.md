@@ -20,23 +20,23 @@ Priority: P1 = critical quick wins, P2 = important refactors, P3 = polish.
 
 | # | Action | Effort | Est. Lines Removed | Status |
 |---|--------|--------|--------------------|--------|
-| B1 | Extract `applySpellEffect()` to SpellResolverComponent (~235/166 lines) | L | ~150 | pending |
-| B2 | Extract `castSpell()` to GameplayScreenBase (~70/60 lines) | M | ~50 | pending |
-| B3 | Extract `handleCardClick()` / `handleEnemyClick()` to base class (~35/46 lines) | M | ~30 | pending |
-| B4 | Extract `endTurn()` / `startNewTurn()` to base class (~40/32 lines) | M | ~30 | pending |
+| B1 | Extract `applySpellEffect()` to SpellResolverComponent (hybrid: shared chain-lightning/AOE/random helpers + per-screen callbacks) | L | ~120 | done |
+| B2 | Extract `castSpell()` to GameplayScreenBase (~70/60 lines) | M | ~50 | done |
+| B3 | Extract `handleCardClick()` / `handleEnemyClick()` to base class (~35/46 lines) | M | ~30 | done |
+| B4 | Extract `endTurn()` / `startNewTurn()` to base class (~40/32 lines) | M | ~30 | done |
 | | **Total Category B** | | **~260 lines** | |
 
 ## Category C: Unification & Polish (P2-P3)
 
 | # | Action | Effort | Status |
 |---|--------|--------|--------|
-| C1 | Unify naming: `endTurn`/`endPlayerTurn`, `damageEnemyWithEffects`/`damageEnemy`, `checkGameEnd`/`checkWinCondition` | M | pending |
-| C2 | Replace `var` with `let`/`const` across older files | M | pending |
-| C3 | Extract duplicated constants (30 HP, 10 cap, enemy types, CSS paths) into named constants | S | pending |
-| C4 | Add null guards on `querySelector` calls in critical paths | M | pending |
+| C1 | Unify naming: `endTurn`/`endPlayerTurn`, `damageEnemyWithEffects`/`damageEnemy`, `checkGameEnd`/`checkWinCondition` | M | done |
+| C2 | Replace `var` with `let`/`const` across older files | M | done (gameScreen.js, arenaAdventureScreen.js) |
+| C3 | Extract duplicated constants (30 HP, 10 cap, enemy types, CSS paths) into named constants | S | done (GameConstants: MAX_HEALTH/MAX_MANA/ENEMY_DAMAGE_CAP in gameScreen + arena) |
+| C4 | Add null guards on `querySelector` calls in critical paths | M | done (combat spell-effect paths in gameScreen + arena) |
 
 ## Category D: Architectural (P3 - needs discussion)
 
 | # | Action | Effort | Status |
 |---|--------|--------|--------|
-| D1 | Adopt ES6 modules - replace `window.*` exports with `export`/`import` | XL | pending |
+| D1 | Adopt ES6 modules - replace `window.*` exports with `export`/`import` | XL | deferred (user decision) |

@@ -197,4 +197,79 @@ class SpellResolverComponent {
         var missing = maxHealth - currentHealth;
         return Math.max(0, Math.min(missing, cap));
     }
+
+    /**
+     * Resolve chain-lightning adjacent hits (shared by game and arena).
+     * Hits the left/right neighbours of the primary target with a stagger.
+     *
+     * @param {Object} screen - Screen instance
+     * @param {Object} card - The chain-lightning card
+     * @param {string} spellType - Visual effect spell type
+     * @param {string|number} targetEnemyId - Primary target id
+     * @param {Function} onHit - (enemy, enemyEl, adjDmg) invoked per adjacent enemy
+     */
+    static resolveChainLightning(screen, card, spellType, targetEnemyId, onHit) {
+        if (card.id !== 'electro_chain_lightning' && card.id !== 'electro_lightning_bolt') return;
+        var aliveEnemies = screen.enemies.filter(function(e) { return !e.isDying && e.health > 0; });
+        var targetIdx = aliveEnemies.findIndex(function(e) { return e.id === targetEnemyId; });
+        var adjDmg = (card.id === 'electro_chain_lightning') ? 2 : card.damage;
+
+        if (targetIdx > 0) {
+            const leftEnemy = aliveEnemies[targetIdx - 1];
+            setTimeout(() => {
+                const leftEl = screen.element.querySelector(`[data-enemy-id="${leftEnemy.id}"]`);
+                if (leftEl) onHit(leftEnemy, leftEl, adjDmg);
+            }, 250);
+        }
+        if (targetIdx < aliveEnemies.length - 1) {
+            const rightEnemy = aliveEnemies[targetIdx + 1];
+            setTimeout(() => {
+                const rightEl = screen.element.querySelector(`[data-enemy-id="${rightEnemy.id}"]`);
+                if (rightEl) onHit(rightEnemy, rightEl, adjDmg);
+            }, 450);
+        }
+    }
+
+    /**
+     * Schedule AOE damage across all enemies with a stagger.
+     * Calls onTarget(enemy, enemyEl, index, snapshotLength) inside each staggered timeout.
+     *
+     * @param {Object} screen - Screen instance
+     * @param {Function} onTarget - Per-enemy callback
+     * @param {Function} [isCancelled] - Optional guard returning true to skip a hit
+     * @returns {Array} Snapshot of enemies taken at call time
+     */
+    static resolveAoe(screen, onTarget, isCancelled) {
+        const snapshot = [...screen.enemies];
+        snapshot.forEach((enemy, index) => {
+            setTimeout(() => {
+                if (isCancelled && isCancelled()) return;
+                const enemyEl = screen.element.querySelector(`[data-enemy-id="${enemy.id}"]`);
+                onTarget(enemy, enemyEl, index, snapshot.length);
+            }, index * 150);
+        });
+        return snapshot;
+    }
+
+    /**
+     * Schedule random-hit damage over a number of hits with a stagger.
+     * Each hit picks a random living enemy.
+     *
+     * @param {Object} screen - Screen instance
+     * @param {number} hits - Number of hits
+     * @param {Function} onTarget - (enemy, enemyEl, hitIndex) invoked per hit
+     * @param {Function} [isCancelled] - Optional guard returning true to skip a hit
+     */
+    static resolveRandom(screen, hits, onTarget, isCancelled) {
+        for (let i = 0; i < hits; i++) {
+            setTimeout(() => {
+                if (isCancelled && isCancelled()) return;
+                const alive = screen.enemies.filter(e => e.health > 0);
+                if (alive.length === 0) return;
+                const target = alive[Math.floor(Math.random() * alive.length)];
+                const enemyEl = screen.element.querySelector(`[data-enemy-id="${target.id}"]`);
+                onTarget(target, enemyEl, i);
+            }, i * 200);
+        }
+    }
 }

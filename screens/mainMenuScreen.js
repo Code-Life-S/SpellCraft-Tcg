@@ -379,7 +379,7 @@ class MainMenuScreen extends BaseScreen {
         
         // Deck item selection
         overlay.querySelectorAll('.deck-selection-item').forEach(item => {
-            item.addEventListenerSafe('click', () => {
+            this.addEventListenerSafe(item, 'click', () => {
                 // Remove previous selection
                 overlay.querySelectorAll('.deck-selection-item').forEach(i => i.classList.remove('selected'));
                 
@@ -395,13 +395,13 @@ class MainMenuScreen extends BaseScreen {
         });
         
         // Cancel button
-        overlay.querySelector('#cancel-deck-selection').addEventListenerSafe('click', () => {
+        this.addEventListenerSafe(overlay.querySelector('#cancel-deck-selection'), 'click', () => {
             document.body.removeChild(overlay);
             this.playButtonSound();
         });
         
         // Confirm button
-        overlay.querySelector('#confirm-deck-selection').addEventListener('click', async () => {
+        this.addEventListenerSafe(overlay.querySelector('#confirm-deck-selection'), 'click', async () => {
             if (selectedDeckId) {
                 document.body.removeChild(overlay);
                 

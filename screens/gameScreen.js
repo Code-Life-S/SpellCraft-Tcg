@@ -65,7 +65,7 @@ class GameScreen extends GameplayScreenBase {
                 this.backToMenu();
             }
         });
-        var gameBoardEl = this.element.querySelector('.game-board');
+        let gameBoardEl = this.element.querySelector('.game-board');
         if (gameBoardEl) {
             gameBoardEl.appendChild(this.gameOverOverlay.render());
         }
@@ -158,19 +158,19 @@ class GameScreen extends GameplayScreenBase {
         // Clear any saved adventure state
         AdventureStateManager.clearState();
 
-        var deckId = 'starter_deck';
+        let deckId = 'starter_deck';
         if (data && data.deckId) {
             deckId = data.deckId;
         }
 
         // Ensure active class is set (from deck if available)
         if (this.cardManager) {
-            var deck = this.cardManager.deckStorage.getDeck(deckId);
+            let deck = this.cardManager.deckStorage.getDeck(deckId);
             if (deck && deck.class) {
                 ClassManager.setActiveClass(deck.class);
             }
 
-            var success = this.cardManager.loadDeck(deckId);
+            let success = this.cardManager.loadDeck(deckId);
             if (success) {
                 console.log('Loaded deck for adventure: ' + deckId);
             } else {
@@ -190,15 +190,15 @@ class GameScreen extends GameplayScreenBase {
         this.renderPlayerHand();
         this.updateDeckTracker();
 
-        var _this = this;
+        let _this = this;
         this.gameState = 'mulligan';
         this.isPlayerTurn = false;
         this.mulliganComp.start(this.playerHand, {
             returnCards: function(cards) { _this.cardManager.returnCardsToDeck(cards); },
             drawCards: function(count) {
-                var drawn = [];
+                let drawn = [];
                 for (var i = 0; i < count; i++) {
-                    var card = _this.cardManager.getRandomCard();
+                    let card = _this.cardManager.getRandomCard();
                     if (card) drawn.push(card);
                 }
                 return drawn;
@@ -217,7 +217,7 @@ class GameScreen extends GameplayScreenBase {
     }
 
     async _resumeAdventureRun() {
-        var savedState = AdventureStateManager.getState();
+        let savedState = AdventureStateManager.getState();
         if (!savedState || savedState.phase !== 'adventure') {
             console.log('No saved adventure state found, starting fresh');
             await this._startNewAdventureRun({ deckId: 'starter_deck' });
@@ -233,7 +233,7 @@ class GameScreen extends GameplayScreenBase {
             this.cardManager.loadDeck(this._currentDeckId);
             this.cardManager.remainingDeck = savedState.remainingDeck || [];
 
-            var deck = this.cardManager.deckStorage.getDeck(this._currentDeckId);
+            let deck = this.cardManager.deckStorage.getDeck(this._currentDeckId);
             if (deck && deck.class) {
                 ClassManager.setActiveClass(deck.class);
             }
@@ -243,7 +243,7 @@ class GameScreen extends GameplayScreenBase {
         this.currentWave = savedState.currentWave || 1;
         this.currentTurn = savedState.currentTurn || 1;
         this.playerHealth = savedState.playerHealth != null ? savedState.playerHealth : 30;
-        this.maxHealth = savedState.maxHealth || 30;
+        this.maxHealth = savedState.maxHealth || GameConstants.MAX_HEALTH;
         this.playerShield = savedState.playerShield || 0;
         this.currentMana = savedState.currentMana || 1;
         this.maxMana = savedState.maxMana || 1;
@@ -260,7 +260,7 @@ class GameScreen extends GameplayScreenBase {
 
         // Hide overlays
         this.gameOverOverlay.hide();
-        var roundOverlay = this.element.querySelector('#round-overlay');
+        let roundOverlay = this.element.querySelector('#round-overlay');
         if (roundOverlay) roundOverlay.classList.add('hidden');
 
         // Restore UI
@@ -326,10 +326,10 @@ class GameScreen extends GameplayScreenBase {
 
         // Enemy hover: show info panel
         this.addEventListenerSafe(document, 'mouseover', (e) => {
-            var enemyEl = e.target.closest('.enemy');
+            let enemyEl = e.target.closest('.enemy');
             if (enemyEl) {
-                var enemyId = parseInt(enemyEl.dataset.enemyId);
-                var enemy = this.enemies.find(function(e) { return e.id === enemyId; });
+                let enemyId = parseInt(enemyEl.dataset.enemyId);
+                let enemy = this.enemies.find(function(e) { return e.id === enemyId; });
                 if (enemy && this.enemyInfoPanel) {
                     this.enemyInfoPanel.update(enemy);
                 }
@@ -355,10 +355,10 @@ class GameScreen extends GameplayScreenBase {
         }
         ClassManager.useHpToMana();
         this.playerHealth -= 2;
-        this.currentMana = Math.min(this.currentMana + 1, 10);
+        this.currentMana = Math.min(this.currentMana + 1, GameConstants.MAX_MANA);
         this.updateUI();
         this._updateHpToManaButton();
-        var heroEl = this.element.querySelector('.hero-portrait');
+        let heroEl = this.element.querySelector('.hero-portrait');
         if (heroEl && this.visualEffects) {
             this.visualEffects.showDamageNumber(heroEl, 2);
             this.visualEffects.showManaBoostEffect(this.element.querySelector('#current-mana'));
@@ -403,8 +403,8 @@ class GameScreen extends GameplayScreenBase {
 
         // Boss every 10 waves
         if (wave % 10 === 0 && typeof getRandomBoss === 'function') {
-            var bossTemplate = getRandomBoss();
-            var boss = {
+            let bossTemplate = getRandomBoss();
+            let boss = {
                 id: this.enemyIdCounter++,
                 name: bossTemplate.name,
                 art: bossTemplate.art,
@@ -426,15 +426,15 @@ class GameScreen extends GameplayScreenBase {
         }
 
         // Enemy count: 2-3 base, +1 every 10 waves
-        var baseCount = 2;
-        var bonusCount = Math.floor(wave / 10);
-        var enemyCount = Math.min(7, baseCount + bonusCount + Math.floor(Math.random() * 2));
+        let baseCount = 2;
+        let bonusCount = Math.floor(wave / 10);
+        let enemyCount = Math.min(7, baseCount + bonusCount + Math.floor(Math.random() * 2));
 
         // Scaling bonuses
-        var hpBonus = Math.floor(wave / 10);
-        var atkBonus = Math.floor(wave / 20);
+        let hpBonus = Math.floor(wave / 10);
+        let atkBonus = Math.floor(wave / 20);
 
-        var enemyTypes = [
+        let enemyTypes = [
             { name: "Goblin", art: "👹", health: 3, attack: 2 },
             { name: "Orc", art: "👿", health: 5, attack: 3 },
             { name: "Skeleton", art: "💀", health: 2, attack: 1 },
@@ -450,8 +450,8 @@ class GameScreen extends GameplayScreenBase {
         ];
 
         for (var i = 0; i < enemyCount; i++) {
-            var type = enemyTypes[Math.floor(Math.random() * enemyTypes.length)];
-            var ability = typeof getRandomAbilityChance === 'function' ? getRandomAbilityChance(this.currentWave) : null;
+            let type = enemyTypes[Math.floor(Math.random() * enemyTypes.length)];
+            let ability = typeof getRandomAbilityChance === 'function' ? getRandomAbilityChance(this.currentWave) : null;
             this.enemies.push({
                 id: this.enemyIdCounter++,
                 name: type.name,
@@ -469,14 +469,14 @@ class GameScreen extends GameplayScreenBase {
     }
 
     nextWave() {
-        var newWave = this.currentWave + 1;
+        let newWave = this.currentWave + 1;
 
         // Disable end turn button immediately during transition
-        var btn = this.element.querySelector('#end-turn');
+        let btn = this.element.querySelector('#end-turn');
         if (btn) btn.disabled = true;
 
         // Heal between waves (same formula as arena)
-        var healAmount = CombatEngineComponent.calculateHealAmount(
+        let healAmount = CombatEngineComponent.calculateHealAmount(
             newWave, this.playerHealth, this.maxHealth
         );
         if (healAmount > 0) {
@@ -495,7 +495,7 @@ class GameScreen extends GameplayScreenBase {
         }
 
         // Short delay before spawning next wave
-        var _this = this;
+        let _this = this;
         setTimeout(function() {
             _this.spawnWave(newWave);
             _this.renderPlayerHand();
@@ -503,7 +503,7 @@ class GameScreen extends GameplayScreenBase {
             _this.updateDeckTracker();
             _this.isPlayerTurn = true;
 
-            var endTurnBtn = _this.element.querySelector('#end-turn');
+            let endTurnBtn = _this.element.querySelector('#end-turn');
             if (endTurnBtn) endTurnBtn.disabled = false;
 
             // Save state after wave spawn for resume support
@@ -512,7 +512,7 @@ class GameScreen extends GameplayScreenBase {
     }
 
     renderEnemies() {
-        var firstAlive = null;
+        let firstAlive = null;
         for (var i = 0; i < this.enemies.length; i++) {
             if (!this.enemies[i].isDying && this.enemies[i].health > 0) {
                 firstAlive = this.enemies[i];
@@ -522,7 +522,7 @@ class GameScreen extends GameplayScreenBase {
         if (this.enemyInfoPanel) {
             this.enemyInfoPanel.update(firstAlive);
         }
-        var dyingEnemies = this.enemies.filter(function(e) { return e.isDying; });
+        let dyingEnemies = this.enemies.filter(function(e) { return e.isDying; });
         if (dyingEnemies.length === 0) {
             this.enemyBoard.renderEnemies(this.enemies);
         } else {
@@ -578,7 +578,7 @@ class GameScreen extends GameplayScreenBase {
 
     saveAdventureState() {
         if (!this.cardManager || this.gameState === 'mulligan') return;
-        var state = {
+        let state = {
             phase: 'adventure',
             deckId: this._currentDeckId,
             currentWave: this.currentWave,
@@ -641,105 +641,21 @@ class GameScreen extends GameplayScreenBase {
     // Card and Enemy Interaction Methods
 
     // Card and Enemy Interaction Methods
-    handleCardClick(cardElement) {
-        // Mulligan cards are handled separately in the overlay
-        // Regular hand cards are not clickable during mulligan
-        
-        if (this.gameState !== 'playing' || !this.isPlayerTurn) return;
-        
-        const handIndex = parseInt(cardElement.dataset.handIndex);
-        const card = this.playerHand[handIndex];
-
-        // Deja Vu check: can't be used if no previous spell was cast
-        if (card.recall && !this._lastSpellCast) {
-            this.showMessage('No previous spell to recall!');
-            return;
-        }
-
-        if (card.mana <= this.currentMana) {
-            this.selectedCard = card;
-            this.selectedCardIndex = handIndex;
-            this.playerHandComp.selectCard(handIndex);
-            
-            // Play card selection sound
-            this.soundManager?.play('card_select');
-            
-            if (card.targetType === 'self' || card.targetType === 'all' || card.targetType === 'random') {
-                // Auto-cast spells that don't need targeting
-                this.castSpell(card, handIndex);
-            } else {
-                // Enable enemy targeting with enhanced animations
-                this.enableEnemyTargeting();
-                this.showTargetingInstruction(`🎯 Select a target for ${card.name}!`);
-            }
+    onCardSelected(card, handIndex) {
+        this.soundManager?.play('card_select');
+        if (card.targetType === 'self' || card.targetType === 'all' || card.targetType === 'random') {
+            this.castSpell(card, handIndex);
         } else {
-            this.showMessage(`Not enough mana! Need ${card.mana}, have ${this.currentMana}`);
+            this.enableEnemyTargeting();
+            this.showTargetingInstruction(`🎯 Select a target for ${card.name}!`);
         }
     }
 
-    handleEnemyClick(enemyElement) {
-        var enemyId = parseInt(enemyElement.dataset.enemyId);
-        var clickedEnemy = this.enemies.find(function(e) {
-            return e.id === enemyId;
-        });
-
-        if (this.selectedCard && (this.selectedCard.targetType === 'single')) {
-            // During spell targeting: panel already shown by hover, just proceed
-            
-            // Camouflage: shrouded enemies cannot be targeted
-            if (clickedEnemy && clickedEnemy.shrouded) {
-                this.showMessage('This enemy is camouflaged and cannot be targeted!');
-                return;
-            }
-            
-            if (typeof hasActiveProvoker === 'function' && hasActiveProvoker(this.enemies)) {
-                // Block clicks on non-provoker enemies; allow clicking any provoker
-                if (clickedEnemy && clickedEnemy.ability !== 'provoke') {
-                    this.showMessage('This enemy is protected by Provocation!');
-                    return;
-                }
-            }
-            
-            this.enemyBoard.addTargetSelectionEffect(enemyId);
-            this.disableEnemyTargeting();
-            this.playerHandComp.deselectAll();
-            
-            setTimeout(function() {
-                this.castSpell(this.selectedCard, this.selectedCardIndex, enemyId);
-            }.bind(this), 200);
-        } else {
-            // No spell selected: update info panel with clicked enemy
-            if (clickedEnemy && this.enemyInfoPanel) {
-                this.enemyInfoPanel.update(clickedEnemy);
-            }
-        }
-    }
-
-    enableEnemyTargeting() {
-        if (typeof hasActiveProvoker === 'function' && hasActiveProvoker(this.enemies)) {
-            var provoker = this.enemies.find(function(e) {
-                return e.ability === 'provoke' && !e.isDying && e.health > 0;
-            });
-            if (provoker) {
-                this.enemyBoard.enableTargetingForEnemy(provoker.id);
-                this.showTargetingInstruction('This enemy has Provocation! Target it first!');
-                return;
-            }
-        }
-        this.enemyBoard.enableTargeting();
-        // Remove targeting from shrouded enemies (Camouflage)
-        var _this = this;
-        this.enemies.forEach(function(e) {
-            if (e.shrouded) {
-                var el = _this.enemyBoard.container.querySelector('[data-enemy-id="' + e.id + '"]');
-                if (el) el.classList.remove('targetable');
-            }
-        });
-    }
-
-    disableEnemyTargeting() {
-        this.enemyBoard.disableTargeting();
-        this.hideTargetingInstruction();
+    onEnemyTargeted(clickedEnemy, enemyId) {
+        let _this = this;
+        setTimeout(function() {
+            _this.castSpell(_this.selectedCard, _this.selectedCardIndex, enemyId);
+        }, 200);
     }
 
     showTargetingInstruction(message) {
@@ -765,78 +681,33 @@ class GameScreen extends GameplayScreenBase {
         }
     }
 
-    castSpell(card, handIndex, targetEnemyId = null) {
-        // Add casting animation to card
-        const cardElement = this.element.querySelector(`[data-hand-index="${handIndex}"]`);
-        this.playerHandComp.addCastingEffect(handIndex);
-            
-            // Play spell casting sound
-            this.soundManager?.playSpellSound(card.id, 'cast');
-            this.soundManager?.play('card_play');
-            
-            // Create particle trail from card to target
-            const spellType = VisualEffectsComponent.getSpellEffectType(card.id);
-            if (targetEnemyId) {
-                const targetElement = this.element.querySelector(`[data-enemy-id="${targetEnemyId}"]`);
-                this.visualEffects.createParticleTrail(cardElement, targetElement, spellType);
-            } else if (card.targetType === 'all') {
-                const battlefield = this.element.querySelector('#enemy-battlefield');
-                this.visualEffects.createAOEParticles(battlefield, spellType);
-            }
-        
-        // Deduct mana
-        this.currentMana -= card.mana;
-
-        // Track last spell cast (before this card is removed from hand)
-        if (!card.recall) {
-            this._lastSpellCast = card;
+    onCastVisuals(card, handIndex, targetEnemyId, cardElement) {
+        this.soundManager?.play('card_play');
+        const spellType = VisualEffectsComponent.getSpellEffectType(card.id);
+        if (targetEnemyId) {
+            const targetElement = this.element.querySelector(`[data-enemy-id="${targetEnemyId}"]`);
+            this.visualEffects.createParticleTrail(cardElement, targetElement, spellType);
+        } else if (card.targetType === 'all') {
+            const battlefield = this.element.querySelector('#enemy-battlefield');
+            this.visualEffects.createAOEParticles(battlefield, spellType);
         }
+    }
 
-        // Archimage: increment spell counter
-        ClassManager.incrementSpellCount();
-
-        // Achievement tracking: spell cast
-        this._spellsCastThisTurn = (this._spellsCastThisTurn || 0) + 1;
-        if (window.AchievementManager) {
-            AchievementManager.incrementStat('totalSpellsCast');
+    onAfterCast(card, handIndex, targetEnemyId) {
+        // Archimage: draw from spell count
+        if (ClassManager.shouldDrawFromSpellCount()) {
+            this.drawCard();
+            this.addToHistory('\uD83D\uDD2E Spell counter complete! Draw 1', true);
+            this.showMessage('Spell counter complete! Draw 1');
         }
+    }
 
-        // Clear selection
-        this.selectedCard = null;
-        this.selectedCardIndex = null;
-        this.playerHandComp.deselectAll();
-        this.disableEnemyTargeting();
+    getCastResolutionDelay() {
+        return 500;
+    }
 
-        // Apply spell effect with delay for animation
-        setTimeout(() => {
-            this.applySpellEffect(card, targetEnemyId);
-
-            // Remove card from hand after effect
-            this.playerHand.splice(handIndex, 1);
-            this.renderPlayerHand();
-            this.updateUI();
-            this.updateDeckTracker();
-
-            // Archimage: check if we should draw from spell count
-            if (ClassManager.shouldDrawFromSpellCount()) {
-                this.drawCard();
-                this.addToHistory('\uD83D\uDD2E Spell counter complete! Draw 1', true);
-                this.showMessage('Spell counter complete! Draw 1');
-            }
-
-            // Update counter display
-            if (ClassManager.getActiveClassId() === 'archimage') {
-                this._updateArchimageCounter();
-            }
-
-            // Auto-end turn if player has no playable cards left and game is still active
-            var hasPlayableCard = this.playerHand.some(function(c) { return c.mana <= this.currentMana; }.bind(this));
-            if (!hasPlayableCard && this.isPlayerTurn && this.gameState === 'playing') {
-                setTimeout(() => {
-                    this.endTurn();
-                }, 1000);
-            }
-        }, 500);
+    getAutoEndTurnDelay() {
+        return 1000;
     }
 
     applySpellEffect(card, targetEnemyId) {
@@ -855,10 +726,12 @@ class GameScreen extends GameplayScreenBase {
                     }
                     // Lifesteal
                     if (card.lifesteal && card.damage > 0) {
-                        this.playerHealth = Math.min(this.maxHealth || 30, this.playerHealth + card.damage);
+                        this.playerHealth = Math.min(this.maxHealth || GameConstants.MAX_HEALTH, this.playerHealth + card.damage);
                         const playerHero = this.element.querySelector('.player-hero');
-                        this.visualEffects.createHealingEffect(playerHero);
-                        this.visualEffects.showHealingNumber(playerHero, card.damage);
+                        if (playerHero && this.visualEffects) {
+                            this.visualEffects.createHealingEffect(playerHero);
+                            this.visualEffects.showHealingNumber(playerHero, card.damage);
+                        }
                         this.addToHistory(`+${card.damage} ❤️ (lifesteal)`, true);
                     }
                     // Play impact sound with delay
@@ -866,70 +739,45 @@ class GameScreen extends GameplayScreenBase {
                         this.soundManager?.playSpellSound(card.id, 'impact');
                     }, 800);
 
-                    // Chain lightning: hit adjacent enemies with stagger
-                    if (card.id === 'electro_chain_lightning' || card.id === 'electro_lightning_bolt') {
-                        var aliveEnemies = this.enemies.filter(function(e) { return !e.isDying && e.health > 0; });
-                        var targetIdx = aliveEnemies.findIndex(function(e) { return e.id === targetEnemyId; });
-                        var adjDmg = (card.id === 'electro_chain_lightning') ? 2 : card.damage;
-
-                        if (targetIdx > 0) {
-                            const leftEnemy = aliveEnemies[targetIdx - 1];
-                            setTimeout(() => {
-                                const leftEl = this.element.querySelector(`[data-enemy-id="${leftEnemy.id}"]`);
-                                if (leftEl) {
-                                    this.visualEffects.createSpellImpact(leftEl, spellType);
-                                    this.applyDamageWithElement(leftEnemy.id, adjDmg, card.element || spellType, true);
-                                    this.addToHistory(`\u26A1 ${adjDmg} ${leftEnemy.art} (chain)`, true);
-                                }
-                            }, 250);
-                        }
-                        if (targetIdx < aliveEnemies.length - 1) {
-                            const rightEnemy = aliveEnemies[targetIdx + 1];
-                            setTimeout(() => {
-                                const rightEl = this.element.querySelector(`[data-enemy-id="${rightEnemy.id}"]`);
-                                if (rightEl) {
-                                    this.visualEffects.createSpellImpact(rightEl, spellType);
-                                    this.applyDamageWithElement(rightEnemy.id, adjDmg, card.element || spellType, true);
-                                    this.addToHistory(`\u26A1 ${adjDmg} ${rightEnemy.art} (chain)`, true);
-                                }
-                            }, 450);
-                        }
-                    }
+                    SpellResolverComponent.resolveChainLightning(this, card, spellType, targetEnemyId, (chainEnemy, chainEl, adjDmg) => {
+                        this.visualEffects.createSpellImpact(chainEl, spellType);
+                        this.applyDamageWithElement(chainEnemy.id, adjDmg, card.element || spellType, true);
+                        this.addToHistory(`\u26A1 ${adjDmg} ${chainEnemy.art} (chain)`, true);
+                    });
                 }
                 break;
                 
             case 'all':
                 // Handle damageFormula (e.g. missingHp for Shadow Explosion)
-                var aoeDamage = card.damageFormula === 'missingHp'
+                let aoeDamage = card.damageFormula === 'missingHp'
                     ? SpellResolverComponent.getFormulaDamage(this, card)
                     : (card.damage || 0);
                 this.addToHistory(`${card.art} - ${aoeDamage} 🌍`, true);
                 if (card.damageFormula === 'missingHp') {
-                    this.addToHistory('Missing HP: ' + ((this.maxHealth || 30) - this.playerHealth) + ' -> ' + aoeDamage + ' dmg', true);
+                    this.addToHistory('Missing HP: ' + ((this.maxHealth || GameConstants.MAX_HEALTH) - this.playerHealth) + ' -> ' + aoeDamage + ' dmg', true);
                 }
                 // Create a copy of enemies array to avoid modification during iteration
-                const enemiesSnapshot = [...this.enemies];
-                var totalDamage = 0;
-                enemiesSnapshot.forEach((enemy, index) => {
+                const enemiesSnapshot = SpellResolverComponent.resolveAoe(this, (enemy, enemyEl) => {
+                    this.visualEffects.createSpellImpact(enemyEl, spellType);
+                    this.applyDamageWithElement(enemy.id, aoeDamage, card.element || spellType);
+                    // Play impact sounds with slight delay
                     setTimeout(() => {
-                        const enemyEl = this.element.querySelector(`[data-enemy-id="${enemy.id}"]`);
-                        this.visualEffects.createSpellImpact(enemyEl, spellType);
-                        this.applyDamageWithElement(enemy.id, aoeDamage, card.element || spellType);
-                        // Play impact sounds with slight delay
-                        setTimeout(() => {
-                            this.soundManager?.playSpellSound(card.id, 'impact');
-                        }, 300);
-                    }, index * 150); // Stagger the damage application
-                    totalDamage += Math.min(aoeDamage, enemy.health || 999);
+                        this.soundManager?.playSpellSound(card.id, 'impact');
+                    }, 300);
                 });
+                let totalDamage = enemiesSnapshot.reduce(function(sum, enemy) {
+                    return sum + Math.min(aoeDamage, enemy.health || GameConstants.ENEMY_DAMAGE_CAP);
+                }, 0);
                 // Lifesteal for AOE
                 if (card.lifesteal && totalDamage > 0) {
-                    var self = this;
+                    let self = this;
                     setTimeout(function() {
-                        self.playerHealth = Math.min(self.maxHealth || 30, self.playerHealth + totalDamage);
-                        var playerHero = self.element.querySelector('.player-hero');
-                        self.visualEffects.createHealingEffect(playerHero);
-                        self.visualEffects.showHealingNumber(playerHero, totalDamage);
+                        self.playerHealth = Math.min(self.maxHealth || GameConstants.MAX_HEALTH, self.playerHealth + totalDamage);
+                        let playerHero = self.element.querySelector('.player-hero');
+                        if (playerHero && self.visualEffects) {
+                            self.visualEffects.createHealingEffect(playerHero);
+                            self.visualEffects.showHealingNumber(playerHero, totalDamage);
+                        }
                         self.addToHistory(`+${totalDamage} ❤️ (lifesteal)`, true);
                     }, enemiesSnapshot.length * 150 + 100);
                 }
@@ -947,37 +795,29 @@ class GameScreen extends GameplayScreenBase {
                 
                 // Track which enemies died during this spell to avoid duplicate death messages
                 const enemiesKilledThisSpell = new Set();
-                var totalLifestealDamage = 0;
-                
-                for (let i = 0; i < card.hits; i++) {
-                    setTimeout(() => {
-                        // Filter out dead enemies before each hit
-                        const aliveEnemies = this.enemies.filter(e => e.health > 0);
-                        if (aliveEnemies.length > 0) {
-                            const randomEnemy = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
-                            const enemyEl = this.element.querySelector(`[data-enemy-id="${randomEnemy.id}"]`);
-                            this.visualEffects.createSpellImpact(enemyEl, spellType);
-                            
-                            // Check if enemy will die from this hit
-                            const enemy = this.enemies.find(e => e.id === randomEnemy.id);
-                            const willDie = enemy && (enemy.health - card.damage <= 0);
-                            const alreadyMarkedDead = enemiesKilledThisSpell.has(randomEnemy.id);
-                            
-                            if (willDie && !alreadyMarkedDead) {
-                                enemiesKilledThisSpell.add(randomEnemy.id);
-                                // Add death message for this enemy
-                                setTimeout(() => {
-                                    this.addToHistory(`${enemy.art} dies`, true);
-                                }, 1000);
-                            }
-                            
-                            // Damage enemy but skip automatic death history
-                            this.applyDamageWithElement(randomEnemy.id, card.damage, card.element || spellType, true);
-                            totalLifestealDamage += Math.min(card.damage, (enemy ? enemy.health : card.damage));
-                            this.soundManager?.playSpellSound(card.id, 'impact');
-                        }
-                    }, i * 200);
-                }
+                let totalLifestealDamage = 0;
+
+                SpellResolverComponent.resolveRandom(this, card.hits, (enemy, enemyEl) => {
+                    this.visualEffects.createSpellImpact(enemyEl, spellType);
+
+                    // Check if enemy will die from this hit
+                    const target = this.enemies.find(e => e.id === enemy.id);
+                    const willDie = target && (target.health - card.damage <= 0);
+                    const alreadyMarkedDead = enemiesKilledThisSpell.has(enemy.id);
+
+                    if (willDie && !alreadyMarkedDead) {
+                        enemiesKilledThisSpell.add(enemy.id);
+                        // Add death message for this enemy
+                        setTimeout(() => {
+                            this.addToHistory(`${target.art} dies`, true);
+                        }, 1000);
+                    }
+
+                    // Damage enemy but skip automatic death history
+                    this.applyDamageWithElement(enemy.id, card.damage, card.element || spellType, true);
+                    totalLifestealDamage += Math.min(card.damage, (target ? target.health : card.damage));
+                    this.soundManager?.playSpellSound(card.id, 'impact');
+                });
                 break;
                 
             case 'self':
@@ -985,9 +825,9 @@ class GameScreen extends GameplayScreenBase {
 
                 // Handle selfDamage (Ombrelumiere - Dark Pact)
                 if (card.selfDamage) {
-                    var currentHealth = this.playerHealth;
+                    let currentHealth = this.playerHealth;
                     this.playerHealth -= card.selfDamage;
-                    var playerHeroEl = this.element.querySelector('.hero-portrait');
+                    let playerHeroEl = this.element.querySelector('.hero-portrait');
                     if (this.visualEffects && playerHeroEl) {
                         this.visualEffects.showDamageNumber(playerHeroEl, card.selfDamage);
                     }
@@ -997,10 +837,12 @@ class GameScreen extends GameplayScreenBase {
                 
                 // Handle healing
                 if (card.healing) {
-                    this.playerHealth = Math.min(this.maxHealth || 30, this.playerHealth + card.healing);
+                    this.playerHealth = Math.min(this.maxHealth || GameConstants.MAX_HEALTH, this.playerHealth + card.healing);
                     const playerHero = this.element.querySelector('.player-hero');
-                    this.visualEffects.createHealingEffect(playerHero);
-                    this.visualEffects.showHealingNumber(playerHero, card.healing);
+                    if (playerHero && this.visualEffects) {
+                        this.visualEffects.createHealingEffect(playerHero);
+                        this.visualEffects.showHealingNumber(playerHero, card.healing);
+                    }
                     this.addToHistory(`${card.art} - +${card.healing} ❤️`, true);
                     message += `${card.name} heals you for ${card.healing}! `;
                 }
@@ -1016,7 +858,9 @@ class GameScreen extends GameplayScreenBase {
                 if (card.manaBoost) {
                     this.currentMana += card.manaBoost;
                     const manaElement = this.element.querySelector('#current-mana');
-                    this.visualEffects.showManaBoostEffect(manaElement);
+                    if (manaElement && this.visualEffects) {
+                        this.visualEffects.showManaBoostEffect(manaElement);
+                    }
                     this.addToHistory(`${card.art} - +${card.manaBoost} 💎`, true);
                     message += `+${card.manaBoost} mana this turn! `;
                 }
@@ -1025,14 +869,16 @@ class GameScreen extends GameplayScreenBase {
                 if (card.shield) {
                     this.playerShield += card.shield;
                     const playerHero = this.element.querySelector('.player-hero');
-                    this.visualEffects.createShieldEffect(playerHero);
-                    this.visualEffects.showShieldNumber(playerHero, card.shield);
+                    if (playerHero && this.visualEffects) {
+                        this.visualEffects.createShieldEffect(playerHero);
+                        this.visualEffects.showShieldNumber(playerHero, card.shield);
+                    }
                     this.addToHistory(`${card.art} - +${card.shield} 🛡️`, true);
                     message += `Gain ${card.shield} shield! `;
 
                     // Achievement tracking: max shield in combat
                     if (window.AchievementManager) {
-                        var maxShield = AchievementManager.getCombatStat('maxShieldInCombat') || 0;
+                        let maxShield = AchievementManager.getCombatStat('maxShieldInCombat') || 0;
                         if (this.playerShield > maxShield) {
                             AchievementManager.setCombatStat('maxShieldInCombat', this.playerShield);
                         }
@@ -1056,7 +902,7 @@ class GameScreen extends GameplayScreenBase {
 
                 // Handle recall (Archimage - Deja Vu)
                 if (card.recall) {
-                    var recalled = SpellResolverComponent.handleRecall(this);
+                    let recalled = SpellResolverComponent.handleRecall(this);
                     if (recalled) {
                         message += ' Previous spell recalled! ';
                     } else {
@@ -1081,17 +927,17 @@ class GameScreen extends GameplayScreenBase {
     }
 
     damageEnemyWithEffects(enemyId, damage, skipDeathHistory) {
-        var result = this.applyDamageToEnemy(enemyId, damage);
+        let result = this.applyDamageToEnemy(enemyId, damage);
         if (!result) return;
         if (result.blocked || result.resurrected) return;
 
-        var enemy = result.enemy;
+        let enemy = result.enemy;
 
         if (result.killed) {
             if (enemy.ability === 'sacrifice') {
-                var allies = this.enemies.filter(function(e) { return e.id !== enemy.id && !e.isDying && e.health > 0; });
+                let allies = this.enemies.filter(function(e) { return e.id !== enemy.id && !e.isDying && e.health > 0; });
                 if (allies.length > 0) {
-                    var target = allies[Math.floor(Math.random() * allies.length)];
+                    let target = allies[Math.floor(Math.random() * allies.length)];
                     target.attack += (window.ENEMY_ABILITIES ? window.ENEMY_ABILITIES.sacrifice.bonusAttack : 2);
                     this.addToHistory('\u{1F525} ' + enemy.name + ' sacrifices! ' + target.name + ' gains +2 ATK', false);
                 }
@@ -1099,7 +945,7 @@ class GameScreen extends GameplayScreenBase {
 
             this.gameXPAccumulator += 10;
             this.totalEnemiesKilled++;
-            var deathResult = ClassManager.onEnemyDeath(this.playerHealth, this.maxHealth || 30);
+            let deathResult = ClassManager.onEnemyDeath(this.playerHealth, this.maxHealth || GameConstants.MAX_HEALTH);
             this.playerHealth = deathResult.health;
             this.maxHealth = deathResult.maxHealth;
             this.soundManager?.play('enemy_death');
@@ -1115,7 +961,7 @@ class GameScreen extends GameplayScreenBase {
             }
 
             enemy.isDying = true;
-            var _this = this;
+            let _this = this;
             this.enemyBoard.startDeathAnimation(enemyId, 1800, function() {
                 if (!skipDeathHistory) {
                     _this.addToHistory(enemy.art + ' dies', true);
@@ -1149,15 +995,15 @@ class GameScreen extends GameplayScreenBase {
         // Achievement tracking: max hand size
         if (window.AchievementManager && this.playerHand.length > 0) {
             if (!AchievementManager.isUnlocked('full_hand')) {
-                var maxSize = AchievementManager.getCombatStat('maxHandSize') || 0;
+                let maxSize = AchievementManager.getCombatStat('maxHandSize') || 0;
                 if (this.playerHand.length > maxSize) {
                     AchievementManager.setCombatStat('maxHandSize', this.playerHand.length);
                 }
             }
             if (!AchievementManager.isUnlocked('triple_copy')) {
-                var _counts = {};
+                let _counts = {};
                 for (var _i = 0; _i < this.playerHand.length; _i++) {
-                    var _cid = this.playerHand[_i].id || this.playerHand[_i].cardId;
+                    let _cid = this.playerHand[_i].id || this.playerHand[_i].cardId;
                     _counts[_cid] = (_counts[_cid] || 0) + 1;
                     if (_counts[_cid] >= 3) {
                         AchievementManager.setCombatStat('hasHad3CopiesOfSameCard', true);
@@ -1168,71 +1014,29 @@ class GameScreen extends GameplayScreenBase {
         }
     }
 
-    endTurn() {
-        if (this.gameState !== 'playing' || !this.isPlayerTurn) return;
-        
-        // Check for alive enemies (exclude dying ones still in death animation)
-        var aliveEnemies = this.enemies.filter(function(e) {
-            return !e.isDying && e.health > 0;
-        });
-        if (aliveEnemies.length === 0) {
-            this.isPlayerTurn = false;
-            this.element.querySelector('#end-turn').disabled = true;
-            this.updateGameStatus('Wave Complete!');
-            this.checkGameEnd();
-            return;
-        }
-        
+    onEndTurnWithNoEnemies() {
         this.isPlayerTurn = false;
-        this.updateGameStatus('Enemy Turn');
         this.element.querySelector('#end-turn').disabled = true;
-        this.selectedCard = null;
-        
-        // Toggle shroud for enemies with Camouflage ability
-        this.enemies.forEach(function(e) {
-            if (e.ability === 'shroud') {
-                e.shrouded = !e.shrouded;
-            }
-        });
-        if (this.enemyBoard && typeof this.enemyBoard.updateAllStatusOverlays === 'function') {
-            this.enemyBoard.updateAllStatusOverlays(this.enemies);
-        }
-
-        // Enemy attack phase via shared combat engine
-        setTimeout(() => {
-            CombatEngineComponent.executeEnemyAttackPhase(this, {
-                intervalMs: 350,
-                beforeAttack: (screen) => screen.processBossPreMechanics(),
-                afterAttack: (screen) => screen.processBossPostMechanics(),
-                onDefeat: () => this.gameOver(false),
-                onPhaseEnd: () => this.startNewTurn()
-            });
-        }, 1000);
+        this.updateGameStatus('Wave Complete!');
+        this.checkGameEnd();
     }
 
-    startNewTurn() {
-        // Achievement tracking: check max spells last turn
-        if (window.AchievementManager) {
-            var spellsThisTurn = this._spellsCastThisTurn || 0;
-            var maxSpells = AchievementManager.getCombatStat('maxSpellsInOneTurn') || 0;
-            if (spellsThisTurn > maxSpells) {
-                AchievementManager.setCombatStat('maxSpellsInOneTurn', spellsThisTurn);
-            }
-        }
+    getCombatOptions() {
+        return {
+            intervalMs: 350,
+            beforeAttack: (screen) => screen.processBossPreMechanics(),
+            afterAttack: (screen) => screen.processBossPostMechanics(),
+            onDefeat: () => this.gameOver(false),
+            onPhaseEnd: () => this.startNewTurn()
+        };
+    }
 
-        // Reset per-turn counters
-        this._spellsCastThisTurn = 0;
-        this._combatEnemiesFrozenThisTurn = 0;
+    getEndTurnDelay() {
+        return 1000;
+    }
 
-        // Reset per-turn class state
-        ClassManager.resetPerTurnState();
-
-        CombatEngineComponent.startTurn(this, {
-            maxManaCap: 10,
-            onTurnStart: () => {
-                this.updateGameStatus('Your Turn');
-            }
-        });
+    getOnTurnStart() {
+        return () => this.updateGameStatus('Your Turn');
     }
 
     drawCard() {
@@ -1247,15 +1051,15 @@ class GameScreen extends GameplayScreenBase {
         }
         if (window.AchievementManager) {
             if (!AchievementManager.isUnlocked('full_hand')) {
-                var maxSize = AchievementManager.getCombatStat('maxHandSize') || 0;
+                let maxSize = AchievementManager.getCombatStat('maxHandSize') || 0;
                 if (this.playerHand.length > maxSize) {
                     AchievementManager.setCombatStat('maxHandSize', this.playerHand.length);
                 }
             }
             if (!AchievementManager.isUnlocked('triple_copy')) {
-                var _counts = {};
+                let _counts = {};
                 for (var _i = 0; _i < this.playerHand.length; _i++) {
-                    var _cid = this.playerHand[_i].id || this.playerHand[_i].cardId;
+                    let _cid = this.playerHand[_i].id || this.playerHand[_i].cardId;
                     _counts[_cid] = (_counts[_cid] || 0) + 1;
                     if (_counts[_cid] >= 3) {
                         AchievementManager.setCombatStat('hasHad3CopiesOfSameCard', true);
@@ -1271,20 +1075,20 @@ class GameScreen extends GameplayScreenBase {
         if (this.gameState === 'won' || this.gameState === 'lost') return;
 
         // Check for alive enemies
-        var alive = this.enemies.filter(function(e) {
+        let alive = this.enemies.filter(function(e) {
             return !e.isDying && e.health > 0;
         });
         if (alive.length > 0) return;
 
         // Check for dying enemies still playing death animation
-        var dying = this.enemies.filter(function(e) {
+        let dying = this.enemies.filter(function(e) {
             return e.isDying;
         });
         if (dying.length > 0) return;
 
         if (this.enemies.length === 0) {
             if (window.AchievementManager) {
-                if (this.playerHealth >= (this.maxHealth || 30)) {
+                if (this.playerHealth >= (this.maxHealth || GameConstants.MAX_HEALTH)) {
                     AchievementManager.setCombatStat('hasWonWithoutDamage', true);
                 }
                 if (this.playerHealth === 1) {
@@ -1310,7 +1114,7 @@ class GameScreen extends GameplayScreenBase {
 
         this.gameState = 'lost';
         this.isPlayerTurn = false;
-        var endTurnBtn = this.element.querySelector('#end-turn');
+        let endTurnBtn = this.element.querySelector('#end-turn');
         if (endTurnBtn) endTurnBtn.disabled = true;
 
         this.updateGameStatus('Defeat!');
@@ -1329,7 +1133,7 @@ class GameScreen extends GameplayScreenBase {
         AdventureStateManager.clearState();
 
         if (window.PlayerProgressionManager) {
-            var totalXP = this.gameXPAccumulator + 20;
+            let totalXP = this.gameXPAccumulator + 20;
             PlayerProgressionManager.addXP(totalXP);
         }
 
