@@ -1188,9 +1188,9 @@ class GameScreen extends GameplayScreenBase {
         if (shieldElement) {
             if (this.playerShield > 0) {
                 shieldElement.textContent = `🛡️ ${this.playerShield}`;
-                shieldElement.classList.remove('hidden');
+                shieldElement.style.display = '';
             } else {
-                shieldElement.classList.add('hidden');
+                shieldElement.style.display = 'none';
             }
         }
         

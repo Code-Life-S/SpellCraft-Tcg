@@ -432,10 +432,10 @@ class ArenaAdventureScreen extends GameplayScreenBase {
         const shieldEl = el.querySelector('#player-shield');
         if (shieldEl) {
             if (shield > 0) {
-                shieldEl.classList.remove('hidden');
+                shieldEl.style.display = '';
                 shieldEl.textContent = '🛡️' + shield;
             } else {
-                shieldEl.classList.add('hidden');
+                shieldEl.style.display = 'none';
             }
         }
 
