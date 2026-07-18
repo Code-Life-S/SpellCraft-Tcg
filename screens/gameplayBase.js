@@ -26,6 +26,12 @@ class GameplayScreenBase extends BaseScreen {
         this.playerHandComp = null;
         this.deckTracker = null;
         this.actionHistoryComp = null;
+        // Upgrade state
+        this.deckUpgrades = {};
+        this.phase = null;
+        this.pendingAddCardChoices = null;
+        this.pendingUpgradeChoices = null;
+        this.roundTransitioning = false;
     }
 
     getEnemyBoardSelector() {
@@ -217,7 +223,64 @@ class GameplayScreenBase extends BaseScreen {
         });
     }
 
+    // Subclass hooks for enemy death handling
+    awardEnemyKillXP(enemy) {}
+    setMaxHealth(value) {}
+
     damageEnemy(enemyId, damage) {
+        this.damageEnemyWithEffects(enemyId, damage, true);
+    }
+
+    damageEnemyWithEffects(enemyId, damage, skipDeathHistory) {
+        let result = this.applyDamageToEnemy(enemyId, damage);
+        if (!result) return;
+        if (result.blocked || result.resurrected) return;
+
+        let enemy = result.enemy;
+
+        if (result.killed) {
+            if (enemy.ability === 'sacrifice') {
+                let allies = this.enemies.filter(function(e) { return e.id !== enemy.id && !e.isDying && e.health > 0; });
+                if (allies.length > 0) {
+                    let target = allies[Math.floor(Math.random() * allies.length)];
+                    target.attack += (window.ENEMY_ABILITIES ? window.ENEMY_ABILITIES.sacrifice.bonusAttack : 2);
+                    this.addToHistory('\u{1F525} ' + enemy.name + ' sacrifices! ' + target.name + ' gains +2 ATK', false);
+                }
+            }
+
+            this.awardEnemyKillXP(enemy);
+            let deathResult = ClassManager.onEnemyDeath(this.getPlayerHealth(), this.getMaxHealth());
+            this.setPlayerHealth(deathResult.health);
+            this.setMaxHealth(deathResult.maxHealth);
+            this.soundManager?.play('enemy_death');
+
+            if (window.AchievementManager) {
+                AchievementManager.incrementStat('totalEnemiesKilled');
+                if (enemy.isBoss) {
+                    AchievementManager.incrementStat('totalBossDefeated.' + (enemy.bossId || 'unknown'));
+                    if (this.currentTurn <= 5) {
+                        AchievementManager.setCombatStat('hasKilledBossIn5TurnsOrLess', true);
+                    }
+                }
+            }
+
+            enemy.isDying = true;
+            let _this = this;
+            this.enemyBoard.startDeathAnimation(enemyId, 1800, function() {
+                if (!skipDeathHistory) {
+                    _this.addToHistory(enemy.art + ' dies', true);
+                }
+                if (_this.enemies.find(function(e) { return e.id === enemyId; })) {
+                    _this.enemies = _this.enemies.filter(function(e) { return e.id !== enemyId; });
+                    _this.enemyBoard.removeEnemyElement(enemyId);
+                    setTimeout(function() { _this.checkGameEnd(); }, 100);
+                }
+            });
+        } else {
+            if (!enemy.isDying) {
+                this.renderEnemies();
+            }
+        }
     }
 
     handleBossPreMechanicsDeathCheck() {
@@ -575,13 +638,24 @@ class GameplayScreenBase extends BaseScreen {
      * that don't render a banner (e.g. ArenaAdventureScreen) still inform the player.
      */
     showTargetingInstruction(message) {
-        if (typeof this.showMessage === 'function') {
-            this.showMessage(message);
-        }
+        this.hideTargetingInstruction();
+        const instruction = document.createElement('div');
+        instruction.className = 'targeting-instruction';
+        instruction.id = 'targeting-instruction';
+        instruction.textContent = message;
+        document.body.appendChild(instruction);
     }
 
     hideTargetingInstruction() {
-        // No-op by default; subclasses may render a banner.
+        const instruction = document.getElementById('targeting-instruction');
+        if (instruction) {
+            instruction.style.animation = 'instructionFadeOut 0.3s ease-out forwards';
+            setTimeout(() => {
+                if (document.body.contains(instruction)) {
+                    document.body.removeChild(instruction);
+                }
+            }, 300);
+        }
     }
 
     /**
@@ -660,6 +734,144 @@ class GameplayScreenBase extends BaseScreen {
 
     getAutoEndTurnDelay() {
         return 800;
+    }
+
+    getEndTurnDelay() {
+        return 800;
+    }
+
+    onCastVisuals(card, handIndex, targetEnemyId, cardElement) {
+        this.soundManager?.play('card_play');
+        const spellType = VisualEffectsComponent.getSpellEffectType(card.id);
+        if (targetEnemyId) {
+            const targetElement = this.element.querySelector(`[data-enemy-id="${targetEnemyId}"]`);
+            this.visualEffects.createParticleTrail(cardElement, targetElement, spellType);
+        } else if (card.targetType === 'all') {
+            const battlefield = this.element.querySelector('#enemy-battlefield');
+            this.visualEffects.createAOEParticles(battlefield, spellType);
+        }
+    }
+
+    /* ------ SHARED UPGRADE METHODS ------ */
+
+    // Subclass hooks for upgrade state access
+    getDeckCards() { return []; }
+    getChosenClassId() { return ''; }
+    getWaveNumber() { return 0; }
+    getMinHealBonus() { return 0; }
+    saveGameState() {}
+    applyUpgradeToState(choice) {}
+    shouldIncreaseMaxHP() { return false; }
+    isFinalWave() { return false; }
+    onUpgradesComplete() {}
+
+    showAddCardPhase(healAmount, hpIncrease) {
+        this.roundTransitioning = true;
+        this.phase = 'add_card';
+        const overlay = this.element.querySelector('#round-overlay');
+        overlay.classList.remove('hidden');
+
+        overlay.querySelector('#heal-amount').textContent = '+' + healAmount;
+
+        const hpDisplay = overlay.querySelector('#hp-increase-display');
+        if (hpIncrease) {
+            hpDisplay.classList.remove('hidden');
+            hpDisplay.querySelector('#hp-up-text').textContent = 'Max HP +10';
+        } else {
+            hpDisplay.classList.add('hidden');
+        }
+
+        const allSpells = this.cardManager?.allSpells || [];
+        const choices = ArenaStateManager.generateAddCardChoices(
+            this.getDeckCards(),
+            allSpells,
+            this.deckUpgrades,
+            this.getChosenClassId()
+        );
+
+        this.renderChoiceCards('#upgrade-choices', choices, 'add_card');
+        const phaseTitle = this.element.querySelector('#phase-title');
+        if (phaseTitle) phaseTitle.textContent = 'Add a Card to Your Deck';
+        this.pendingAddCardChoices = choices;
+        this.pendingUpgradeChoices = null;
+    }
+
+    showUpgradePhase() {
+        this.phase = 'upgrade';
+
+        const choices = ArenaStateManager.generateUpgradeChoices(
+            this.getDeckCards(),
+            this.deckUpgrades
+        );
+
+        this.renderChoiceCards('#upgrade-choices', choices, 'upgrade');
+        const phaseTitle = this.element.querySelector('#phase-title');
+        if (phaseTitle) phaseTitle.textContent = 'Upgrade a Card';
+        this.pendingUpgradeChoices = choices;
+    }
+
+    renderChoiceCards(containerSelector, choices, phase) {
+        const container = this.element.querySelector(containerSelector);
+        container.innerHTML = '';
+
+        choices.forEach((choice, i) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'upgrade-choice';
+            wrapper.dataset.index = i;
+            wrapper.dataset.phase = phase;
+
+            const cardData = choice.previewCard;
+            if (cardData) {
+                const cardEl = SpellCardComponent.createCardElement(cardData);
+                cardEl.style.cursor = 'pointer';
+                cardEl.classList.add('choice-card-preview');
+                wrapper.appendChild(cardEl);
+            }
+
+            if (phase === 'upgrade') {
+                const desc = document.createElement('div');
+                desc.className = 'upgrade-choice-desc';
+                desc.textContent = choice.description;
+                wrapper.appendChild(desc);
+            }
+
+            container.appendChild(wrapper);
+        });
+    }
+
+    handleChoiceClick(index) {
+        if (this.phase === 'add_card' && this.pendingAddCardChoices) {
+            this.pickAddCard(index);
+        } else if (this.phase === 'upgrade' && this.pendingUpgradeChoices) {
+            this.pickUpgrade(index);
+        }
+    }
+
+    pickAddCard(index) {
+        if (!this.pendingAddCardChoices) return;
+        const choice = this.pendingAddCardChoices[index];
+        if (!choice) return;
+
+        this.applyUpgradeToState(choice);
+        this.saveGameState();
+        this.pendingAddCardChoices = null;
+
+        this.showUpgradePhase();
+    }
+
+    pickUpgrade(index) {
+        if (!this.pendingUpgradeChoices) return;
+        const choice = this.pendingUpgradeChoices[index];
+        if (!choice) return;
+
+        this.applyUpgradeToState(choice);
+        this.saveGameState();
+        this.pendingUpgradeChoices = null;
+
+        const overlay = this.element.querySelector('#round-overlay');
+        overlay.classList.add('hidden');
+
+        this.onUpgradesComplete();
     }
 
 }

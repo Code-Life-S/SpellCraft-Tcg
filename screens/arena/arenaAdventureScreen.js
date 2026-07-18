@@ -11,9 +11,36 @@ class ArenaAdventureScreen extends GameplayScreenBase {
         super(screenManager);
         this.arenaState = null;
         this.arenaDeck = [];
-        this.roundTransitioning = false;
         this.currentTurn = 0;
         this.arenaXPAccumulator = 0;
+    }
+
+    getDeckCards() { return this.arenaState?.arenaCards || []; }
+    getChosenClassId() { return this.arenaState?.chosenClass || ''; }
+    getWaveNumber() { return this.arenaState?.currentRound || 0; }
+    getMinHealBonus() { return this.arenaState?.minHealBonus || 0; }
+    saveGameState() { this.saveState(); }
+
+    shouldIncreaseMaxHP() {
+        const round = this.arenaState?.currentRound || 0;
+        return round === 3 || round === 6 || round === 9;
+    }
+
+    isFinalWave() {
+        return (this.arenaState?.currentRound || 0) >= 12;
+    }
+
+    applyUpgradeToState(choice) {
+        this.arenaState = ArenaStateManager.applyUpgradeChoice(this.arenaState, choice);
+        this.deckUpgrades = this.arenaState.deckUpgrades;
+    }
+
+    onUpgradesComplete() {
+        if ((this.arenaState?.currentRound || 0) > 12) {
+            this.showVictory();
+        } else {
+            this.startRound();
+        }
     }
 
     getPlayerHealth() {
@@ -22,10 +49,6 @@ class ArenaAdventureScreen extends GameplayScreenBase {
 
     getMaxHealth() {
         return this.arenaState ? this.arenaState.maxHealth : 0;
-    }
-
-    getEndTurnButtonSelector() {
-        return '#end-turn-btn';
     }
 
     getHistoryTurn() {
@@ -208,7 +231,7 @@ class ArenaAdventureScreen extends GameplayScreenBase {
         this.renderEnemies();
 
         let el = this.element;
-        let endTurnBtn = el.querySelector('#end-turn-btn');
+        let endTurnBtn = el.querySelector('#end-turn');
         if (endTurnBtn) endTurnBtn.disabled = false;
 
         if (this.headerComp) {
@@ -252,7 +275,7 @@ class ArenaAdventureScreen extends GameplayScreenBase {
         if (this.headerComp) {
             this.headerComp.update({ round: round, status: 'Your Turn - Round ' + round });
         }
-        el.querySelector('#end-turn-btn').disabled = false;
+        el.querySelector('#end-turn').disabled = false;
 
         // Mulligan at the start of round 1
         if (round === 1) {
@@ -482,7 +505,7 @@ class ArenaAdventureScreen extends GameplayScreenBase {
     bindEvents() {
         const q = (sel) => this.element.querySelector(sel);
 
-        const endTurnBtn = q('#end-turn-btn');
+        const endTurnBtn = q('#end-turn');
         if (endTurnBtn) {
             this.addEventListenerSafe(endTurnBtn, 'click', () => this.endTurn());
         }
@@ -534,6 +557,7 @@ class ArenaAdventureScreen extends GameplayScreenBase {
             this.castSpell(card, handIndex);
         } else {
             this.enableEnemyTargeting();
+            this.showTargetingInstruction('Select a target for ' + card.name + '!');
         }
     }
 
@@ -706,54 +730,15 @@ class ArenaAdventureScreen extends GameplayScreenBase {
         SpellResolverComponent.applyDamageWithElement(this, enemyId, baseDamage, elementType);
     }
 
-    damageEnemyWithEffects(enemyId, damage) {
-        let result = this.applyDamageToEnemy(enemyId, damage);
-        if (!result) return;
-        if (result.blocked || result.resurrected) return;
-
-        let enemy = result.enemy;
-
-        if (result.killed) {
-            if (enemy.ability === 'sacrifice') {
-                let allies = this.enemies.filter(function(e) { return e.id !== enemy.id && !e.isDying && e.health > 0; });
-                if (allies.length > 0) {
-                    let target = allies[Math.floor(Math.random() * allies.length)];
-                    target.attack += (window.ENEMY_ABILITIES ? window.ENEMY_ABILITIES.sacrifice.bonusAttack : 2);
-                    this.addToHistory('\u{1F525} ' + enemy.name + ' sacrifices! ' + target.name + ' gains +2 ATK', false);
-                }
-            }
-
-            this.arenaXPAccumulator += 10;
-            let deathResult = ClassManager.onEnemyDeath(this.arenaState.playerHealth, this.arenaState.maxHealth);
-            this.arenaState.playerHealth = deathResult.health;
-            this.arenaState.maxHealth = deathResult.maxHealth;
-
-            if (window.AchievementManager) {
-                AchievementManager.incrementStat('totalEnemiesKilled');
-                if (enemy.isBoss) {
-                    AchievementManager.incrementStat('totalBossDefeated.' + (enemy.bossId || 'unknown'));
-                    if (this.currentTurn <= 5) {
-                        AchievementManager.setCombatStat('hasKilledBossIn5TurnsOrLess', true);
-                    }
-                }
-            }
-
-            enemy.isDying = true;
-            this.soundManager?.play('enemy_death');
-            let _this = this;
-            this.enemyBoard.startSimpleDeathEffect(enemyId, function() {
-                _this.enemies = _this.enemies.filter(function(e) { return e.id !== enemyId; });
-                _this.enemyBoard.removeEnemyElement(enemyId);
-                _this.checkGameEnd();
-            });
-        } else {
-            this.renderEnemies();
-        }
+    awardEnemyKillXP(enemy) {
+        this.arenaXPAccumulator += 10;
     }
 
-    damageEnemy(enemyId, damage) {
-        this.damageEnemyWithEffects(enemyId, damage);
+    setMaxHealth(value) {
+        this.arenaState.maxHealth = value;
     }
+
+    // damageEnemy and damageEnemyWithEffects inherited from GameplayScreenBase
 
     applyHeal(amount) {
         const before = this.arenaState.playerHealth;
@@ -782,7 +767,7 @@ class ArenaAdventureScreen extends GameplayScreenBase {
     }
 
     getEndTurnDelay() {
-        return 400;
+        return 800;
     }
 
     /* ------ BOSS MECHANICS ------ */
@@ -824,7 +809,7 @@ class ArenaAdventureScreen extends GameplayScreenBase {
         const alive = this.enemies.filter(e => !e.isDying);
         if (alive.length === 0) {
             this.gameState = 'won';
-            this.element.querySelector('#end-turn-btn').disabled = true;
+            this.element.querySelector('#end-turn').disabled = true;
             if (window.AchievementManager && this.currentTurn <= 2) {
                 AchievementManager.setCombatStat('hasWonIn2TurnsOrLess', true);
             }
@@ -838,23 +823,24 @@ class ArenaAdventureScreen extends GameplayScreenBase {
         const round = this.arenaState.currentRound;
 
         // Heal
-        const healAmount = ArenaStateManager.calculateHealAmount(this.arenaState);
+        const healAmount = CombatEngineComponent.calculateHealAmount(
+            round, this.getPlayerHealth(), this.getMaxHealth(), this.getMinHealBonus()
+        );
         if (healAmount > 0) {
             this.arenaState.playerHealth = Math.min(this.arenaState.maxHealth, this.arenaState.playerHealth + healAmount);
         }
 
         // Max HP upgrade at milestones
-        let hpIncrease = false;
-        if (round === 3 || round === 6 || round === 9) {
+        let hpIncrease = this.shouldIncreaseMaxHP();
+        if (hpIncrease) {
             this.arenaState.maxHealth += 10;
-            hpIncrease = true;
         }
 
         this.arenaXPAccumulator += 25;
         this.arenaState.currentShield = this.playerShield;
 
         // Final round check BEFORE moving to next
-        if (round >= 12) {
+        if (this.isFinalWave()) {
             this.saveState();
             this.showVictory();
             return;
@@ -864,127 +850,10 @@ class ArenaAdventureScreen extends GameplayScreenBase {
         this.arenaState.currentRound++;
         this.saveState();
 
+        // Sync deckUpgrades before base class methods
+        this.deckUpgrades = this.arenaState.deckUpgrades || {};
+
         this.showAddCardPhase(healAmount, hpIncrease);
-    }
-
-    showAddCardPhase(healAmount, hpIncrease) {
-        this.roundTransitioning = true;
-        this.phase = 'add_card';
-        const overlay = this.element.querySelector('#round-overlay');
-        overlay.classList.remove('hidden');
-
-        overlay.querySelector('#heal-amount').textContent = '+' + healAmount;
-
-        const hpDisplay = overlay.querySelector('#hp-increase-display');
-        if (hpIncrease) {
-            hpDisplay.classList.remove('hidden');
-            hpDisplay.querySelector('#hp-up-text').textContent = 'Max HP +10';
-        } else {
-            hpDisplay.classList.add('hidden');
-        }
-
-        // Phase 1: add a new card to deck (neutral or current class only)
-        const allSpells = this.cardManager?.allSpells || [];
-        const choices = ArenaStateManager.generateAddCardChoices(
-            this.arenaState.arenaCards,
-            allSpells,
-            this.arenaState.deckUpgrades,
-            this.arenaState.chosenClass
-        );
-
-        this.renderChoiceCards('#upgrade-choices', choices, 'add_card');
-        const phaseTitle = this.element.querySelector('#phase-title');
-        if (phaseTitle) phaseTitle.textContent = 'Add a Card to Your Deck';
-        this.pendingAddCardChoices = choices;
-        this.pendingUpgradeChoices = null;
-    }
-
-    showUpgradePhase() {
-        this.phase = 'upgrade';
-
-        // Phase 2: upgrade an existing card (including newly added ones)
-        const choices = ArenaStateManager.generateUpgradeChoices(
-            this.arenaState.arenaCards,
-            this.arenaState.deckUpgrades
-        );
-
-        this.renderChoiceCards('#upgrade-choices', choices, 'upgrade');
-        const phaseTitle = this.element.querySelector('#phase-title');
-        if (phaseTitle) phaseTitle.textContent = 'Upgrade a Card';
-        this.pendingUpgradeChoices = choices;
-    }
-
-    renderChoiceCards(containerSelector, choices, phase) {
-        const container = this.element.querySelector(containerSelector);
-        container.innerHTML = '';
-
-        choices.forEach((choice, i) => {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'upgrade-choice';
-            wrapper.dataset.index = i;
-            wrapper.dataset.phase = phase;
-
-            // Card preview (use previewCard which includes existing upgrades)
-            const cardData = choice.previewCard;
-
-            if (cardData) {
-                const cardEl = SpellCardComponent.createCardElement(cardData);
-                cardEl.style.cursor = 'pointer';
-                cardEl.classList.add('choice-card-preview');
-                wrapper.appendChild(cardEl);
-            }
-
-            // Description (only for upgrade phase - add_card is obvious)
-            if (phase === 'upgrade') {
-                const desc = document.createElement('div');
-                desc.className = 'upgrade-choice-desc';
-                desc.textContent = choice.description;
-                wrapper.appendChild(desc);
-            }
-
-            container.appendChild(wrapper);
-        });
-    }
-
-    handleChoiceClick(index) {
-        if (this.phase === 'add_card' && this.pendingAddCardChoices) {
-            this.pickAddCard(index);
-        } else if (this.phase === 'upgrade' && this.pendingUpgradeChoices) {
-            this.pickUpgrade(index);
-        }
-    }
-
-    pickAddCard(index) {
-        if (!this.pendingAddCardChoices) return;
-        const choice = this.pendingAddCardChoices[index];
-        if (!choice) return;
-
-        this.arenaState = ArenaStateManager.applyUpgradeChoice(this.arenaState, choice);
-        this.saveState();
-        this.pendingAddCardChoices = null;
-
-        // Phase 1 done, move to Phase 2: upgrade
-        this.showUpgradePhase();
-    }
-
-    pickUpgrade(index) {
-        if (!this.pendingUpgradeChoices) return;
-        const choice = this.pendingUpgradeChoices[index];
-        if (!choice) return;
-
-        this.arenaState = ArenaStateManager.applyUpgradeChoice(this.arenaState, choice);
-        this.saveState();
-        this.pendingUpgradeChoices = null;
-
-        // Hide overlay and start next round (round already incremented in onRoundVictory)
-        const overlay = this.element.querySelector('#round-overlay');
-        overlay.classList.add('hidden');
-
-        if (this.arenaState.currentRound > 12) {
-            this.showVictory();
-        } else {
-            this.startRound();
-        }
     }
 
     /* ------ END OF RUN ------ */
