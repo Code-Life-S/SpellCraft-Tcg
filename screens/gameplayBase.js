@@ -517,7 +517,8 @@ class GameplayScreenBase extends BaseScreen {
             }
         }
 
-        // Reset per-turn counters
+        // Accumulate spells cast into run total before resetting per-turn counter
+        this._totalSpellsCast = (this._totalSpellsCast || 0) + (this._spellsCastThisTurn || 0);
         this._spellsCastThisTurn = 0;
         this._combatEnemiesFrozenThisTurn = 0;
 

@@ -11,6 +11,7 @@ class GameScreen extends GameplayScreenBase {
         this.currentTurn = 1;
         this.currentWave = 0;
         this.totalEnemiesKilled = 0;
+        this._totalSpellsCast = 0;
         this.backgroundMusicStarted = false;
         this.gameXPAccumulator = 0;
         this.runDeckCards = [];
@@ -660,11 +661,10 @@ class GameScreen extends GameplayScreenBase {
             localStorage.setItem('bestWave', this.currentWave.toString());
         }
         
-        // Increment spells cast counter
-        const currentSpellsCast = parseInt(localStorage.getItem('spellsCast') || '0');
-        // We would track spells cast during the game and add them here
-        // For now, just increment by the number of turns (rough estimate)
-        localStorage.setItem('spellsCast', (currentSpellsCast + this.currentTurn).toString());
+        // Save total spells cast (include spells from the current/last turn)
+        var totalSpells = this._totalSpellsCast + (this._spellsCastThisTurn || 0);
+        var currentSpellsCast = parseInt(localStorage.getItem('spellsCast') || '0');
+        localStorage.setItem('spellsCast', (currentSpellsCast + totalSpells).toString());
     }
 
     saveAdventureState() {
