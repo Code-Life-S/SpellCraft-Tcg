@@ -126,8 +126,16 @@ class AchievementsScreen extends BaseScreen {
         var spellsEl = this.element.querySelector('#stat-spells');
 
         if (bestWaveEl) bestWaveEl.textContent = localStorage.getItem('bestWave') || '0';
-        if (victoriesEl) victoriesEl.textContent = localStorage.getItem('totalVictories') || '0';
         if (spellsEl) spellsEl.textContent = localStorage.getItem('spellsCast') || '0';
+
+        if (victoriesEl) {
+            var totalWon = 0;
+            if (window.AchievementManager) {
+                var state = AchievementManager.getState();
+                totalWon = state.stats.totalGamesWon || 0;
+            }
+            victoriesEl.textContent = totalWon.toString();
+        }
     }
 
     _onBack() {

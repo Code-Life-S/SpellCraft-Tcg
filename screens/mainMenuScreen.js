@@ -152,7 +152,8 @@ class MainMenuScreen extends BaseScreen {
         // Update audio button states
         this.updateAudioButtons();
 
-
+        // Update quest button state
+        this.updateQuestButton();
     }
 
     initializeSoundManager() {
@@ -217,6 +218,28 @@ class MainMenuScreen extends BaseScreen {
             const isPlaying = this.soundManager.backgroundMusicPlaying;
             musicBtn.textContent = (musicEnabled && isPlaying) ? '🎶' : '🎵';
             musicBtn.classList.toggle('disabled', !musicEnabled);
+        }
+    }
+
+    updateQuestButton() {
+        var btn = this.element.querySelector('#daily-quests');
+        if (!btn) return;
+
+        var iconEl = btn.querySelector('.btn-icon');
+        var descEl = btn.querySelector('.btn-description');
+        if (!iconEl || !descEl) return;
+
+        if (!window.QuestManager) return;
+
+        var quests = QuestManager.getAllQuests();
+        var allClaimed = quests.length > 0 && quests.every(function(q) { return q.claimed; });
+
+        if (allClaimed) {
+            iconEl.textContent = '✅';
+            descEl.textContent = 'All quests completed!';
+        } else {
+            iconEl.textContent = '📋';
+            descEl.textContent = 'Complete challenges for rewards';
         }
     }
 
