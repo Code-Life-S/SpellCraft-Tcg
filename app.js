@@ -54,6 +54,16 @@ class SpellCasterApp {
                 AchievementManager.initialize();
             }
 
+            // Initialize QuestManager
+            if (window.QuestManager) {
+                QuestManager.initialize();
+            }
+
+            // Initialize CurrencyManager
+            if (window.CurrencyManager) {
+                CurrencyManager.initialize();
+            }
+
             // Initialize AchievementToast
             if (window.AchievementToast) {
                 window.achievementToast = new AchievementToast();
@@ -64,6 +74,24 @@ class SpellCasterApp {
                     AchievementManager.onUpdate(function(eventType, data) {
                         if (eventType === 'unlocked' && data.def) {
                             window.achievementToast.show({ def: data.def });
+                        }
+                    });
+                }
+            }
+
+            // Initialize QuestToast
+            if (window.QuestToast) {
+                window.questToast = new QuestToast();
+                window.questToast.init();
+
+                // Register toast as quest listener
+                if (window.QuestManager) {
+                    QuestManager.onUpdate(function(eventType, data) {
+                        if (eventType === 'completed' && data.def) {
+                            window.questToast.show({ def: data.def });
+                        }
+                        if (eventType === 'allCompleted') {
+                            window.questToast.showAllCompleted(data.totalDays);
                         }
                     });
                 }
@@ -142,7 +170,11 @@ class SpellCasterApp {
             { name: 'Class Select Screen', check: () => window.ClassSelectScreen },
             { name: 'Deck Builder Screen', check: () => window.DeckBuilderScreen },
             { name: 'Card Manager', check: () => window.CardManager },
-            { name: 'Sound Manager', check: () => window.SoundManager }
+            { name: 'Sound Manager', check: () => window.SoundManager },
+            { name: 'Quest Manager', check: () => window.QuestManager },
+            { name: 'Currency Manager', check: () => window.CurrencyManager },
+            { name: 'Quests Screen', check: () => window.QuestsScreen },
+            { name: 'Shop Screen', check: () => window.ShopScreen }
         ];
 
         for (let i = 0; i < dependencies.length; i++) {
@@ -200,6 +232,10 @@ class SpellCasterApp {
         this.screenManager.registerScreen('deck-list', window.DeckListScreen);
         // Register achievements screen
         this.screenManager.registerScreen('achievements', window.AchievementsScreen);
+        // Register quests screen
+        this.screenManager.registerScreen('quests', window.QuestsScreen);
+        // Register shop screen
+        this.screenManager.registerScreen('shop', window.ShopScreen);
     }
 
     /**

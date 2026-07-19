@@ -898,6 +898,11 @@ class GameScreen extends GameplayScreenBase {
                     }
                     this.addToHistory(`${card.art} - +${card.healing} ❤️`, true);
                     message += `${card.name} heals you for ${card.healing}! `;
+
+                    // Quest tracking: healing done
+                    if (window.QuestManager) {
+                        QuestManager.incrementStat('healingDone', card.healing);
+                    }
                 }
                 
                 // Handle card draw
@@ -928,6 +933,11 @@ class GameScreen extends GameplayScreenBase {
                     }
                     this.addToHistory(`${card.art} - +${card.shield} 🛡️`, true);
                     message += `Gain ${card.shield} shield! `;
+
+                    // Quest tracking: shield gained
+                    if (window.QuestManager) {
+                        QuestManager.incrementStat('shieldGained', card.shield);
+                    }
 
                     // Achievement tracking: max shield in combat
                     if (window.AchievementManager) {
@@ -1001,6 +1011,11 @@ class GameScreen extends GameplayScreenBase {
         const handElement = this.element.querySelector('#player-hand');
         this.visualEffects.createCardDrawEffect(handElement);
 
+        // Quest tracking: cards drawn
+        if (window.QuestManager) {
+            QuestManager.incrementStat('cardsDrawn', count);
+        }
+
         // Achievement tracking: max hand size
         if (window.AchievementManager && this.playerHand.length > 0) {
             if (!AchievementManager.isUnlocked('full_hand')) {
@@ -1054,6 +1069,11 @@ class GameScreen extends GameplayScreenBase {
                 // Don't add natural card draw to history - happens every turn
             }
         }
+        // Quest tracking: natural card draw
+        if (window.QuestManager) {
+            QuestManager.incrementStat('cardsDrawn', 1);
+        }
+
         if (window.AchievementManager) {
             if (!AchievementManager.isUnlocked('full_hand')) {
                 let maxSize = AchievementManager.getCombatStat('maxHandSize') || 0;
@@ -1100,6 +1120,11 @@ class GameScreen extends GameplayScreenBase {
                     AchievementManager.setCombatStat('hasWonAt1HP', true);
                 }
             }
+            // Quest tracking: wave survived
+            if (window.QuestManager) {
+                QuestManager.incrementStat('wavesSurvived', 1);
+            }
+
             // All enemies confirmed dead -> wave victory
             this._pendingWaveTransition = true;
             setTimeout(() => {

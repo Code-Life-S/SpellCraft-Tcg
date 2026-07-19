@@ -320,6 +320,12 @@ class ArenaAdventureScreen extends GameplayScreenBase {
             const card = this.arenaDeck.pop();
             drawn.push({ ...card, instanceId: card.instanceId });
         }
+
+        // Quest tracking: cards drawn
+        if (window.QuestManager && drawn.length > 0) {
+            QuestManager.incrementStat('cardsDrawn', drawn.length);
+        }
+
         return drawn;
     }
 
@@ -669,6 +675,11 @@ class ArenaAdventureScreen extends GameplayScreenBase {
                     const heroEl = this.element.querySelector('.hero-portrait');
                     this.visualEffects.showShieldNumber(heroEl, card.shield);
 
+                    // Quest tracking: shield gained
+                    if (window.QuestManager) {
+                        QuestManager.incrementStat('shieldGained', card.shield);
+                    }
+
                     // Achievement tracking: max shield in combat
                     if (window.AchievementManager) {
                         let maxShield = AchievementManager.getCombatStat('maxShieldInCombat') || 0;
@@ -748,6 +759,11 @@ class ArenaAdventureScreen extends GameplayScreenBase {
             const heroEl = this.element.querySelector('.hero-portrait');
             this.visualEffects.showHealingNumber(heroEl, actual);
             this.updateUI();
+
+            // Quest tracking: healing done
+            if (window.QuestManager) {
+                QuestManager.incrementStat('healingDone', actual);
+            }
         }
     }
 
@@ -821,6 +837,11 @@ class ArenaAdventureScreen extends GameplayScreenBase {
 
     onRoundVictory() {
         const round = this.arenaState.currentRound;
+
+        // Quest tracking: arena round won
+        if (window.QuestManager) {
+            QuestManager.incrementStat('arenaRoundsWon', 1);
+        }
 
         // Heal
         const healAmount = CombatEngineComponent.calculateHealAmount(
@@ -900,6 +921,11 @@ class ArenaAdventureScreen extends GameplayScreenBase {
             }
 
             AchievementManager.resetCombatStats();
+
+            // Quest tracking: run won
+            if (window.QuestManager) {
+                QuestManager.incrementStat('runsWon', 1);
+            }
 
             // Check if entire deck is neutral (Full deck achievement)
             if (this.arenaState.arenaCards && this.arenaState.arenaCards.length > 0) {

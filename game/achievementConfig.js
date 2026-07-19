@@ -38,9 +38,17 @@ var ACHIEVEMENT_CATEGORIES = [
     {
         id: 'farm',
         name: 'Farm',
-        icon: '🌾',
+        icon: '\uD83C\uDF3E',
         achievements: [
             'level_10', 'level_20', 'xp_farmer'
+        ]
+    },
+    {
+        id: 'daily',
+        name: 'Quotidien',
+        icon: '\uD83D\uDCC5',
+        achievements: [
+            'weekly_1', 'weekly_5', 'weekly_10'
         ]
     }
 ];
@@ -378,6 +386,43 @@ var ACHIEVEMENT_DEFINITIONS = {
         reward: { type: 'none', value: null },
         getProgress: function(stats) { return stats.totalXpEarned || 0; },
         checkUnlock: function(stats) { return (stats.totalXpEarned || 0) >= 10000; }
+    },
+
+    weekly_1: {
+        name: 'Assidu',
+        description: 'Completer les quetes quotidiennes 7 jours',
+        longDescription: 'Completez toutes les quetes quotidiennes pendant 7 jours au total.',
+        icon: '\uD83D\uDCC5',
+        category: 'daily',
+        type: 'counter',
+        maxProgress: 7,
+        reward: { type: 'title', value: 'Assidu' },
+        getProgress: function(stats) { return stats.totalQuestDays || 0; },
+        checkUnlock: function(stats) { return (stats.totalQuestDays || 0) >= 7; }
+    },
+    weekly_5: {
+        name: 'Habitude',
+        description: 'Completer les quetes quotidiennes 35 jours',
+        longDescription: 'Completez toutes les quetes quotidiennes pendant 35 jours au total.',
+        icon: '\uD83D\uDCC5',
+        category: 'daily',
+        type: 'counter',
+        maxProgress: 35,
+        reward: { type: 'icon', value: '\uD83D\uDCC5' },
+        getProgress: function(stats) { return stats.totalQuestDays || 0; },
+        checkUnlock: function(stats) { return (stats.totalQuestDays || 0) >= 35; }
+    },
+    weekly_10: {
+        name: 'Devoue',
+        description: 'Completer les quetes quotidiennes 70 jours',
+        longDescription: 'Completez toutes les quetes quotidiennes pendant 70 jours au total.',
+        icon: '\u2B50',
+        category: 'daily',
+        type: 'counter',
+        maxProgress: 70,
+        reward: { type: 'heroSkin', value: 'daily_hero_skin' },
+        getProgress: function(stats) { return stats.totalQuestDays || 0; },
+        checkUnlock: function(stats) { return (stats.totalQuestDays || 0) >= 70; }
     }
 };
 

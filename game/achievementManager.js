@@ -20,6 +20,7 @@ class AchievementManager {
                 totalEnemiesKilled: 0,
                 totalArenaRunsWon: 0,
                 arenaWinsConsecutive: 0,
+                totalQuestDays: 0,
                 arenaWinsByClass: {},
                 combatStats: {
                     maxFireDamageInCombat: 0,
@@ -50,7 +51,17 @@ class AchievementManager {
                 var defaultState = this.getDefaultState();
                 if (!parsed.stats) parsed.stats = defaultState.stats;
                 if (!parsed.stats.combatStats) parsed.stats.combatStats = defaultState.stats.combatStats;
-                if (!parsed.achievements) parsed.achievements = defaultState.achievements;
+                if (!parsed.achievements) {
+                    parsed.achievements = defaultState.achievements;
+                } else {
+                    for (var _key in defaultState.achievements) {
+                        if (defaultState.achievements.hasOwnProperty(_key) && !parsed.achievements[_key]) {
+                            parsed.achievements[_key] = { unlocked: false, date: null, progress: 0 };
+                        }
+                    }
+                }
+                // Ensure new stat fields exist
+                if (parsed.stats.totalQuestDays === undefined) parsed.stats.totalQuestDays = 0;
                 return parsed;
             }
         } catch (e) {

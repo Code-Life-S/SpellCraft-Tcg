@@ -238,7 +238,15 @@ class GameplayScreenBase extends BaseScreen {
 
         let enemy = result.enemy;
 
+        // Quest tracking: damage dealt
+        if (window.QuestManager) {
+            QuestManager.incrementStat('damageDealt', damage);
+        }
+
         if (result.killed) {
+            if (window.QuestManager) {
+                QuestManager.incrementStat('enemiesKilled', 1);
+            }
             if (enemy.ability === 'sacrifice') {
                 let allies = this.enemies.filter(function(e) { return e.id !== enemy.id && !e.isDying && e.health > 0; });
                 if (allies.length > 0) {
@@ -677,6 +685,11 @@ class GameplayScreenBase extends BaseScreen {
         // Deduct mana
         this.currentMana -= card.mana;
 
+        // Quest tracking: mana spent
+        if (window.QuestManager) {
+            QuestManager.incrementStat('manaSpent', card.mana);
+        }
+
         // Track last spell cast (before this card is removed from hand)
         if (!card.recall) {
             this._lastSpellCast = card;
@@ -689,6 +702,18 @@ class GameplayScreenBase extends BaseScreen {
         this._spellsCastThisTurn = (this._spellsCastThisTurn || 0) + 1;
         if (window.AchievementManager) {
             AchievementManager.incrementStat('totalSpellsCast');
+        }
+
+        // Quest tracking: spell cast
+        if (window.QuestManager) {
+            QuestManager.incrementStat('spellsCast', 1);
+            if (card.element) {
+                QuestManager.incrementStat('spellsCastWithElement.' + card.element, 1);
+            }
+            var activeClass = typeof ClassManager.getActiveClassId === 'function' ? ClassManager.getActiveClassId() : null;
+            if (activeClass) {
+                QuestManager.incrementStat('spellsCastWithClass.' + activeClass, 1);
+            }
         }
 
         // Clear selection

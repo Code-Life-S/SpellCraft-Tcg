@@ -87,11 +87,22 @@ class MainMenuScreen extends BaseScreen {
         );
 
         this.addEventListenerSafe(
+            this.element.querySelector('#daily-quests'),
+            'click',
+            () => this.navigateTo('quests')
+        );
+
+        this.addEventListenerSafe(
+            this.element.querySelector('#shop'),
+            'click',
+            () => this.navigateTo('shop')
+        );
+
+        this.addEventListenerSafe(
             this.element.querySelector('#achievements'),
             'click',
             () => this.openAchievements()
         );
-
 
         this.addEventListenerSafe(
             this.element.querySelector('#exit-game'),

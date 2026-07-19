@@ -46,6 +46,11 @@ class SpellResolverComponent {
                 screen.addToHistory(result.reaction.icon + ' ' + result.reaction.name + '!', false);
             }
 
+            // Quest tracking: reaction triggered
+            if (window.QuestManager) {
+                QuestManager.incrementStat('reactionsTriggered', 1);
+            }
+
             // Achievement tracking: elemental reaction triggered
             if (window.AchievementManager) {
                 AchievementManager.incrementStat('totalReactionsTriggered');
