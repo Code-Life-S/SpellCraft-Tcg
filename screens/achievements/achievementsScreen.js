@@ -36,12 +36,21 @@ class AchievementsScreen extends BaseScreen {
     }
 
     onBeforeShow() {
+        this.categories = [];
         this._loadPlayerProgression();
         this._loadGameStats();
 
         var leftPanel = this.element.querySelector('#achievements-left-panel');
         var rightPanel = this.element.querySelector('#achievements-right-panel');
         var statsEl = this.element.querySelector('#achievements-stats');
+
+        // Remove previously rendered categories but keep the static top row
+        var topRow = leftPanel.querySelector('.achievements-top-row');
+        leftPanel.innerHTML = '';
+        if (topRow) leftPanel.appendChild(topRow);
+
+        // Clear previous detail panel
+        rightPanel.innerHTML = '';
 
         this.detailPanel = new AchievementDetail();
         rightPanel.appendChild(this.detailPanel.render());
