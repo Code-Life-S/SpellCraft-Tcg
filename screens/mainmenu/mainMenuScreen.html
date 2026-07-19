@@ -17,19 +17,6 @@
             <div class="title-glow"></div>
         </div>
 
-        <!-- Player Progression -->
-        <div class="player-progress">
-            <div class="progress-header">
-                <span class="progress-level" id="progress-level">⭐ Level 1</span>
-                <span class="progress-xp-text" id="progress-xp-text">0 / 100 XP</span>
-            </div>
-            <div class="progress-bar">
-                <div class="progress-bar-fill" id="progress-bar-fill" style="width:0%"></div>
-            </div>
-            <div class="progress-next" id="progress-next">Next: Mystical Insight</div>
-            <div class="progress-class-next" id="progress-class-next"></div>
-        </div>
-
         <!-- Menu Options -->
         <div class="menu-options">
             <button class="menu-btn primary" id="start-adventure">
@@ -68,31 +55,9 @@
                 <span class="btn-description">View your accomplishments</span>
             </button>
 
-            <button class="menu-btn danger" id="exit-game">
-                <span class="btn-icon">❌</span>
-                <span class="btn-text">Exit Game</span>
-                <span class="btn-description">Close the application</span>
-            </button>
         </div>
 
-        <!-- Game Stats -->
-        <div class="game-stats">
-            <div class="stat-item">
-                <span class="stat-icon">🌊</span>
-                <span class="stat-label">Best Wave:</span>
-                <span class="stat-value" id="best-wave">-</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-icon">🏆</span>
-                <span class="stat-label">Victories:</span>
-                <span class="stat-value" id="total-victories">-</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-icon">⚡</span>
-                <span class="stat-label">Spells Cast:</span>
-                <span class="stat-value" id="spells-cast">-</span>
-            </div>
-        </div>
+
     </div>
 
     <!-- Version Info -->
@@ -145,6 +110,20 @@
                 </div>
             </div>
             <button class="boss-test-cancel" id="boss-test-cancel">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Options Overlay -->
+    <div class="options-overlay hidden" id="options-overlay">
+        <div class="options-panel">
+            <h2>Options</h2>
+            <div class="options-content">
+                <p class="options-placeholder">Settings coming soon</p>
+            </div>
+            <div class="options-actions">
+                <button class="options-btn danger" id="options-exit">Exit Game</button>
+                <button class="options-btn cancel" id="options-close">Close</button>
+            </div>
         </div>
     </div>
 

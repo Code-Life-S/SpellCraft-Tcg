@@ -23,11 +23,7 @@ class MainMenuScreen extends BaseScreen {
         // Initialize sound manager
         this.initializeSoundManager();
         
-        // Load and display game stats
-        this.loadGameStats();
 
-        // Load and display player progression
-        this.loadPlayerProgression();
         
         // Create background effects
         this.createBackgroundEffects();
@@ -104,10 +100,28 @@ class MainMenuScreen extends BaseScreen {
             () => this.openAchievements()
         );
 
+        // Options overlay
         this.addEventListenerSafe(
-            this.element.querySelector('#exit-game'),
+            this.element.querySelector('#options-close'),
+            'click',
+            () => this.closeOptions()
+        );
+
+        this.addEventListenerSafe(
+            this.element.querySelector('#options-exit'),
             'click',
             () => this.exitGame()
+        );
+
+        // Close overlay on background click
+        this.addEventListenerSafe(
+            this.element.querySelector('#options-overlay'),
+            'click',
+            (e) => {
+                if (e.target === e.currentTarget) {
+                    this.closeOptions();
+                }
+            }
         );
 
         // Audio controls
@@ -138,8 +152,7 @@ class MainMenuScreen extends BaseScreen {
         // Update audio button states
         this.updateAudioButtons();
 
-        // Refresh progression (XP may have changed during game)
-        this.loadPlayerProgression();
+
     }
 
     initializeSoundManager() {
@@ -204,62 +217,6 @@ class MainMenuScreen extends BaseScreen {
             const isPlaying = this.soundManager.backgroundMusicPlaying;
             musicBtn.textContent = (musicEnabled && isPlaying) ? '🎶' : '🎵';
             musicBtn.classList.toggle('disabled', !musicEnabled);
-        }
-    }
-
-    loadGameStats() {
-        // Load stats from localStorage
-        const stats = {
-            bestWave: localStorage.getItem('bestWave') || '0',
-            totalVictories: localStorage.getItem('totalVictories') || '0',
-            spellsCast: localStorage.getItem('spellsCast') || '0'
-        };
-
-        // Update display
-        this.element.querySelector('#best-wave').textContent = stats.bestWave;
-        this.element.querySelector('#total-victories').textContent = stats.totalVictories;
-        this.element.querySelector('#spells-cast').textContent = stats.spellsCast;
-    }
-
-    loadPlayerProgression() {
-        if (!window.PlayerProgressionManager) return;
-
-        var progression = PlayerProgressionManager.getProgression();
-        var xpNeeded = PlayerProgressionManager.getXPForNextLevel(progression.level);
-        var progressPct = xpNeeded > 0 ? Math.min(100, Math.round((progression.xp / xpNeeded) * 100)) : 0;
-
-        var levelEl = this.element.querySelector('#progress-level');
-        var xpTextEl = this.element.querySelector('#progress-xp-text');
-        var barFillEl = this.element.querySelector('#progress-bar-fill');
-        var nextEl = this.element.querySelector('#progress-next');
-        var classNextEl = this.element.querySelector('#progress-class-next');
-
-        if (levelEl) levelEl.textContent = '⭐ Level ' + progression.level;
-        if (xpTextEl) xpTextEl.textContent = progression.xp + ' / ' + xpNeeded + ' XP';
-        if (barFillEl) barFillEl.style.width = progressPct + '%';
-
-        // Next card unlock
-        if (nextEl) {
-            var nextCardIds = PlayerProgressionManager.getNextLevelUnlocks(progression);
-            if (nextCardIds.length > 0) {
-                var cardName = PlayerProgressionManager.CARD_UNLOCK_NAMES[nextCardIds[0]];
-                nextEl.textContent = 'Next card: ' + (cardName || nextCardIds[0]);
-                nextEl.classList.remove('hidden');
-            } else {
-                nextEl.classList.add('hidden');
-            }
-        }
-
-        // Next class unlock
-        if (classNextEl) {
-            var nextClass = PlayerProgressionManager.getNextClassUnlock(progression);
-            if (nextClass) {
-                classNextEl.textContent = '🔒 ' + nextClass.requirement;
-                classNextEl.classList.remove('hidden');
-            } else {
-                classNextEl.textContent = '🌟 All classes unlocked!';
-                classNextEl.classList.remove('hidden');
-            }
         }
     }
 
@@ -502,9 +459,13 @@ class MainMenuScreen extends BaseScreen {
 
     async openOptions() {
         this.playButtonSound();
-        this.showMessage('Options coming soon!', 'info');
-        // TODO: Navigate to options when implemented
-        // await this.navigateTo('options');
+        var overlay = this.element.querySelector('#options-overlay');
+        if (overlay) overlay.classList.remove('hidden');
+    }
+
+    closeOptions() {
+        var overlay = this.element.querySelector('#options-overlay');
+        if (overlay) overlay.classList.add('hidden');
     }
 
     async openAchievements() {
