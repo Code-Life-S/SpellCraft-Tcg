@@ -20,14 +20,10 @@ class PlayerHandComponent {
     }
 
     createCardElement(card, index, currentMana) {
-        const cardDiv = SpellCardComponent.createCardElement(card);
+        const isUnplayable = currentMana !== undefined && card.mana > currentMana;
+        const cardDiv = SpellCardComponent.createCardElement(card, { unplayable: isUnplayable });
         cardDiv.dataset.handIndex = index;
         cardDiv.dataset.instanceId = card.instanceId || '';
-
-        if (currentMana !== undefined && card.mana > currentMana) {
-            cardDiv.style.opacity = '0.5';
-            cardDiv.style.cursor = 'not-allowed';
-        }
 
         return cardDiv;
     }

@@ -41,6 +41,13 @@ class GameplayScreenBase extends BaseScreen {
     async loadSharedCSS() {
         try {
             if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
+                await window.templateLoader.loadCSS('screens/shared/screenCommon.css', 'screens-shared-screenCommon-css');
+            }
+        } catch (error) {
+            console.warn('Failed to load shared CSS:', error);
+        }
+        try {
+            if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
                 await window.templateLoader.loadCSS('screens/shared/gameCommon.css', 'screens-shared-gameCommon-css');
             }
         } catch (error) {
@@ -68,28 +75,44 @@ class GameplayScreenBase extends BaseScreen {
 
     }
 
+    getHeaderMode() {
+        return 'adventure';
+    }
+
+    getGameOverOptions() {
+        return {
+            defaultTitle: 'Defeated!',
+            defaultMessage: 'Game Over',
+            buttonText: 'Back to Menu',
+            onButtonClick: () => this.backToMenu()
+        };
+    }
+
     createSharedComponents() {
         this.headerComp = new GameHeaderComponent({
-            title: 'SpellCraft',
-            showBackButton: true,
-            onBack: this.backToMenu.bind(this)
+            mode: this.getHeaderMode(),
+            onHomeClick: () => this.backToMenu(),
+            onToggleHistory: () => this.sidebarManager.toggle('history'),
+            onToggleDeck: () => this.sidebarManager.toggle('deck'),
+            onToggleSound: () => this.audioCtrl.toggleSound(),
+            onToggleMusic: () => this.audioCtrl.toggleMusic()
         });
+        const gameBoard = this.element.querySelector('.game-board');
+        if (gameBoard) {
+            gameBoard.prepend(this.headerComp.render());
+        }
         this.visualEffects = new VisualEffectsComponent(this.element);
         this.enemyBoard = new EnemyBoardComponent(this.element, this.getEnemyBoardSelector());
         this.enemyInfoPanel = new EnemyInfoPanelComponent(this.element, '#enemy-info-panel');
         this.sidebarManager = new SidebarManagerComponent(this.element, {
-            leftSidebarSelector: '#left-sidebar',
-            rightSidebarSelector: '#right-sidebar',
-            leftToggleLabel: 'Info',
-            rightToggleLabel: 'Deck',
-            startLeftOpen: true,
-            startRightOpen: true
+            getHistoryButton: () => this.headerComp?.getHistoryButton(),
+            getDeckButton: () => this.headerComp?.getDeckButton()
         });
         this.audioCtrl = new AudioController(this.soundManager);
-        this.gameOverOverlay = new GameOverOverlayComponent(this.element, {
-            onRestart: this.backToMenu.bind(this),
-            onMainMenu: this.backToMenu.bind(this)
-        });
+        this.gameOverOverlay = new GameOverOverlayComponent(this.element, this.getGameOverOptions());
+        if (gameBoard) {
+            gameBoard.appendChild(this.gameOverOverlay.render());
+        }
         this.mulliganComp = new MulliganComponent(this.element);
         this.playerHandComp = new PlayerHandComponent(this.element, '#player-hand');
         this.deckTracker = new DeckTrackerComponent(this.element, '.deck-tracker');
@@ -848,9 +871,9 @@ class GameplayScreenBase extends BaseScreen {
 
             const cardData = choice.previewCard;
             if (cardData) {
-                const cardEl = SpellCardComponent.createCardElement(cardData);
-                cardEl.style.cursor = 'pointer';
-                cardEl.classList.add('choice-card-preview');
+                const cardEl = SpellCardComponent.createCardElement(cardData, {
+                    extraClasses: ['choice-card-preview']
+                });
                 wrapper.appendChild(cardEl);
             }
 

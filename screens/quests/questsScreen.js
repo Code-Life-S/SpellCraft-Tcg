@@ -6,6 +6,7 @@ class QuestsScreen extends BaseScreen {
 
     async setupContent() {
         var cssFiles = [
+            'screens/shared/screenCommon.css',
             'screens/quests/questsScreen.css',
             'screens/components/quest-toast/questToast.css'
         ];

@@ -8,6 +8,7 @@ class AchievementsScreen extends BaseScreen {
 
     async setupContent() {
         var cssFiles = [
+            'screens/shared/screenCommon.css',
             'screens/achievements/components/achievementCard.css',
             'screens/achievements/components/achievementDetail.css',
             'screens/achievements/components/achievementCategory.css',

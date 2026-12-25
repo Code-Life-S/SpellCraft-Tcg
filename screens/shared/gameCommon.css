@@ -646,11 +646,6 @@
     margin-bottom: 20px;
 }
 
-.upgrade-choice .card:hover {
-    transform: translateY(-8px) scale(1.08);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-}
-
 .upgrade-choices {
     display: flex;
     justify-content: center;

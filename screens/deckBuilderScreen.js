@@ -312,7 +312,8 @@ class DeckBuilderScreen extends BaseScreen {
             const cardEl = SpellCardComponent.createCardElement(spell, {
                 disabled: isMaxed,
                 locked: isLocked,
-                lockReason: lockReason
+                lockReason: lockReason,
+                extraClasses: ['card-compact-hover']
             });
             cardEl.dataset.spellId = spell.id;
 
@@ -332,15 +333,20 @@ class DeckBuilderScreen extends BaseScreen {
         if (!deckCardsList) return;
 
         const uniqueCards = CardListUtils.groupAndSortCards(this.currentDeck.cards);
+        const template = this.element.querySelector('#deck-card-item-template');
+        if (!template) return;
 
-        deckCardsList.innerHTML = uniqueCards.map(card => `
-            <div class="deck-card" data-spell-id="${card.id}">
-                <span class="builder-deck-list-mana">${card.mana}</span>
-                <span class="builder-deck-list-art">${card.art}</span>
-                <span class="builder-deck-list-name">${card.name}</span>
-                <span class="builder-deck-list-count">×${card.count}</span>
-            </div>
-        `).join('');
+        deckCardsList.innerHTML = '';
+        uniqueCards.forEach(card => {
+            const fragment = template.content.cloneNode(true);
+            const item = fragment.querySelector('.deck-card');
+            item.dataset.spellId = card.id;
+            item.querySelector('.builder-deck-list-mana').textContent = card.mana;
+            item.querySelector('.builder-deck-list-art').textContent = card.art;
+            item.querySelector('.builder-deck-list-name').textContent = card.name;
+            item.querySelector('.builder-deck-list-count').textContent = '\u00d7' + card.count;
+            deckCardsList.appendChild(fragment);
+        });
     }
 
     updateManaChart() {

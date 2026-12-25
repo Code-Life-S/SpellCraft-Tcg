@@ -1,7 +1,7 @@
-<div class="arena-builder">
+<div class="arena-builder screen-shell screen-shell-blue">
     <!-- Header -->
-    <div class="arena-builder-header">
-        <button class="header-btn back-btn" title="Back to Main Menu">
+    <div class="arena-builder-header screen-shell-header">
+        <button class="header-btn back-btn sc-btn sc-btn-dark" title="Back to Main Menu">
             <span class="btn-icon">🏠</span>
             <span class="btn-text">Back</span>
         </button>
@@ -12,11 +12,11 @@
         </h1>
         
         <div class="header-actions">
-            <button class="header-btn new-arena-btn" title="Start New Arena">
+            <button class="header-btn new-arena-btn sc-btn sc-btn-dark" title="Start New Arena">
                 <span class="btn-icon">🔄</span>
                 <span class="btn-text">New Arena</span>
             </button>
-            <button class="header-btn resume-arena-btn hidden" title="Resume Arena">
+            <button class="header-btn resume-arena-btn sc-btn sc-btn-dark hidden" title="Resume Arena">
                 <span class="btn-icon">▶️</span>
                 <span class="btn-text">Resume Arena</span>
             </button>
@@ -41,7 +41,7 @@
                 <h2 class="complete-title">Arena Deck Complete!</h2>
                 <div class="complete-content">
                     <p class="complete-message">Your arena deck is ready for battle!</p>
-                    <button class="start-arena-btn" id="start-arena-btn">
+                    <button class="start-arena-btn sc-btn sc-btn-primary" id="start-arena-btn">
                         <span class="btn-icon">🏟️</span>
                         <span class="btn-text">START ARENA</span>
                     </button>
@@ -81,3 +81,12 @@
         </div>
     </div>
 </div>
+
+<template id="arena-card-item-template">
+    <div class="arena-card-item">
+        <span class="arena-card-icon"></span>
+        <span class="arena-card-name"></span>
+        <span class="arena-card-count"></span>
+        <span class="arena-card-mana"></span>
+    </div>
+</template>

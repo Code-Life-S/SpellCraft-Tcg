@@ -1,27 +1,3 @@
-.shop-screen {
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #16213e 100%);
-    display: flex;
-    flex-direction: column;
-}
-
-.shop-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 24px;
-    background: rgba(0, 0, 0, 0.3);
-    border-bottom: 1px solid #333;
-    flex-shrink: 0;
-}
-
-.shop-title {
-    font-size: 20px;
-    color: #fff;
-    margin: 0;
-}
-
 .shop-balance {
     display: flex;
     align-items: center;

@@ -69,6 +69,21 @@ class GameScreen extends GameplayScreenBase {
         this.startNextWave();
     }
 
+    getGameOverOptions() {
+        return {
+            defaultTitle: 'Defeated!',
+            defaultMessage: 'Your adventure has ended.',
+            buttonText: 'Back to Menu',
+            onButtonClick: () => {
+                AdventureStateManager.clearState();
+                if (this.soundManager) {
+                    this.soundManager.stopBackgroundMusic();
+                }
+                this.backToMenu();
+            }
+        };
+    }
+
     async setupContent() {
         try {
             // Load HTML template from external file
@@ -87,46 +102,7 @@ class GameScreen extends GameplayScreenBase {
         await this.loadSharedCSS();
 
         // Create shared component instances
-        this.headerComp = new GameHeaderComponent({
-            mode: 'adventure',
-            onHomeClick: () => this.backToMenu(),
-            onToggleHistory: () => this.sidebarManager.toggle('history'),
-            onToggleDeck: () => this.sidebarManager.toggle('deck'),
-            onToggleSound: () => this.audioCtrl.toggleSound(),
-            onToggleMusic: () => this.audioCtrl.toggleMusic()
-        });
-        const gameBoard = this.element.querySelector('.game-board');
-        if (gameBoard) {
-            gameBoard.prepend(this.headerComp.render());
-        }
-        this.visualEffects = new VisualEffectsComponent(this.element);
-        this.enemyBoard = new EnemyBoardComponent(this.element, '#enemy-battlefield');
-        this.enemyInfoPanel = new EnemyInfoPanelComponent(this.element, '#enemy-info-panel');
-        this.sidebarManager = new SidebarManagerComponent(this.element, {
-            getHistoryButton: () => this.headerComp?.getHistoryButton(),
-            getDeckButton: () => this.headerComp?.getDeckButton()
-        });
-        this.audioCtrl = new AudioController(this.soundManager);
-        this.gameOverOverlay = new GameOverOverlayComponent(this.element, {
-            defaultTitle: 'Defeated!',
-            defaultMessage: 'Your adventure has ended.',
-            buttonText: 'Back to Menu',
-            onButtonClick: () => {
-                AdventureStateManager.clearState();
-                if (this.soundManager) {
-                    this.soundManager.stopBackgroundMusic();
-                }
-                this.backToMenu();
-            }
-        });
-        let gameBoardEl = this.element.querySelector('.game-board');
-        if (gameBoardEl) {
-            gameBoardEl.appendChild(this.gameOverOverlay.render());
-        }
-        this.mulliganComp = new MulliganComponent(this.element);
-        this.playerHandComp = new PlayerHandComponent(this.element, '#player-hand');
-        this.deckTracker = new DeckTrackerComponent(this.element, '.deck-tracker');
-        this.actionHistoryComp = new ActionHistoryComponent(this.element, '#action-history');
+        this.createSharedComponents();
 
         // Initialize managers
         await this.initializeManagers();

@@ -1,0 +1,120 @@
+/* Shared screen shell and button primitives */
+
+.screen-shell {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.screen-shell-dark {
+    background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #16213e 100%);
+}
+
+.screen-shell-blue {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+}
+
+.screen-shell-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid #333;
+    flex-shrink: 0;
+}
+
+.screen-shell-title {
+    font-size: 20px;
+    color: #fff;
+    margin: 0;
+}
+
+.screen-shell-stats {
+    font-size: 13px;
+    color: #aaa;
+}
+
+.back-button {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid #444;
+    color: #ccc;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s ease;
+}
+
+.back-button:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+
+/* Shared button primitives */
+
+.sc-btn {
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.sc-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.sc-btn-dark {
+    background: linear-gradient(145deg, rgba(30, 30, 50, 0.9), rgba(50, 50, 80, 0.9));
+    border-color: rgba(255, 215, 0, 0.6);
+    color: #fff;
+}
+
+.sc-btn-dark:hover:not(:disabled) {
+    background: linear-gradient(145deg, rgba(50, 50, 80, 0.9), rgba(70, 70, 100, 0.9));
+    border-color: #FFD700;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+}
+
+.sc-btn-primary {
+    background: linear-gradient(145deg, rgba(255, 215, 0, 0.2), rgba(255, 165, 0, 0.2));
+    border-color: #FFD700;
+    color: #FFD700;
+}
+
+.sc-btn-primary:hover:not(:disabled) {
+    background: linear-gradient(145deg, rgba(255, 215, 0, 0.4), rgba(255, 165, 0, 0.4));
+    box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3);
+}
+
+.sc-btn-danger {
+    background: transparent;
+    border-color: #DC143C;
+    color: #DC143C;
+}
+
+.sc-btn-danger:hover:not(:disabled) {
+    background: rgba(220, 20, 60, 0.2);
+    box-shadow: 0 5px 20px rgba(220, 20, 60, 0.3);
+}
+
+.sc-btn-cancel {
+    background: transparent;
+    border-color: #888;
+    color: #888;
+}
+
+.sc-btn-cancel:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #ccc;
+    color: #ccc;
+}

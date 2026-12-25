@@ -19,6 +19,14 @@ class ArenaBuilderScreen extends BaseScreen {
 
     async setupContent() {
         try {
+            // Load shared shell and button styles first
+            if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
+                try {
+                    await window.templateLoader.loadCSS('screens/shared/screenCommon.css', 'screens-shared-screenCommon-css');
+                } catch (error) {
+                    console.warn('Failed to load shared CSS:', error);
+                }
+            }
             // Load HTML template from external file
             const html = await window.templateLoader.loadScreenTemplate('screens/arena', 'arenaBuilderScreen');
             this.element.innerHTML = html;
@@ -282,14 +290,19 @@ class ArenaBuilderScreen extends BaseScreen {
         if (!listElement) return;
         
         const uniqueCards = CardListUtils.groupAndSortCards(this.arenaCards);
-        listElement.innerHTML = uniqueCards.map(card => `
-            <div class="arena-card-item">
-                <span class="arena-card-icon">${card.art}</span>
-                <span class="arena-card-name">${card.name}</span>
-                <span class="arena-card-count">x${card.count}</span>
-                <span class="arena-card-mana">${card.mana} Mana</span>
-            </div>
-        `).join('');
+        const template = this.element.querySelector('#arena-card-item-template');
+        if (!template) return;
+
+        listElement.innerHTML = '';
+        uniqueCards.forEach(card => {
+            const fragment = template.content.cloneNode(true);
+            const item = fragment.querySelector('.arena-card-item');
+            item.querySelector('.arena-card-icon').textContent = card.art;
+            item.querySelector('.arena-card-name').textContent = card.name;
+            item.querySelector('.arena-card-count').textContent = 'x' + card.count;
+            item.querySelector('.arena-card-mana').textContent = card.mana + ' Mana';
+            listElement.appendChild(fragment);
+        });
     }
 
     updateManaCurve() {
@@ -339,7 +352,9 @@ class ArenaBuilderScreen extends BaseScreen {
         choicesElement.innerHTML = '';
 
         this.currentChoices.forEach(card => {
-            const cardEl = SpellCardComponent.createCardElement(card);
+            const cardEl = SpellCardComponent.createCardElement(card, {
+                extraClasses: ['card-compact-hover']
+            });
             cardEl.addEventListener('click', () => this.selectCard(card.id));
             choicesElement.appendChild(cardEl);
         });

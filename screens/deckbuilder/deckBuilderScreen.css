@@ -19,7 +19,7 @@
     backdrop-filter: blur(10px);
 }
 
-.header-btn {
+.deck-builder .header-btn {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -33,29 +33,29 @@
     font-size: 0.9rem;
 }
 
-.header-btn:hover {
+.deck-builder .header-btn:hover {
     background: rgba(255, 255, 255, 0.2);
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
-.header-btn.back-btn:hover {
+.deck-builder .header-btn.back-btn:hover {
     background: rgba(100, 149, 237, 0.3);
 }
 
-.header-btn.save-btn:hover {
+.deck-builder .header-btn.save-btn:hover {
     background: rgba(34, 197, 94, 0.3);
 }
 
-.header-btn.delete-btn:hover {
+.deck-builder .header-btn.delete-btn:hover {
     background: rgba(239, 68, 68, 0.3);
 }
 
-.header-btn.new-btn:hover {
+.deck-builder .header-btn.new-btn:hover {
     background: rgba(168, 85, 247, 0.3);
 }
 
-.screen-title {
+.deck-builder .screen-title {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -65,11 +65,11 @@
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
-.title-icon {
+.deck-builder .title-icon {
     font-size: 2rem;
 }
 
-.header-actions {
+.deck-builder .header-actions {
     display: flex;
     gap: 0.5rem;
 }
@@ -158,18 +158,6 @@
     overflow-y: auto;
     padding: 0.5rem;
     justify-content: center;
-}
-
-/* Override game screen's dramatic hover for grid layout */
-.spell-grid .card:hover {
-    transform: translateY(-8px) scale(1.08);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-    z-index: 100;
-}
-
-.spell-grid .card.disabled:hover {
-    transform: none;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
 }
 
 /* Card Count Indicator */
@@ -393,150 +381,6 @@
     font-weight: bold;
 }
 
-/* Card Detail Modal */
-.card-detail-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1000;
-    display: none;
-}
-
-.card-detail-modal.active {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.modal-backdrop {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(5px);
-}
-
-.modal-content {
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-    border-radius: 16px;
-    padding: 2rem;
-    max-width: 400px;
-    width: 90%;
-    position: relative;
-    z-index: 1001;
-    border: 2px solid rgba(255, 215, 0, 0.3);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-}
-
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1rem;
-}
-
-.modal-header h3 {
-    margin: 0;
-    color: #ffffff;
-    font-size: 1.3rem;
-}
-
-.modal-close {
-    background: none;
-    border: none;
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 1.5rem;
-    cursor: pointer;
-    padding: 0.25rem;
-    border-radius: 4px;
-    transition: all 0.3s ease;
-}
-
-.modal-close:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.1);
-}
-
-.card-preview {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 1rem;
-    padding: 1rem;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-}
-
-.modal-content .card-art {
-    font-size: 4rem;
-}
-
-.card-details {
-    flex: 1;
-}
-
-.modal-content .card-mana {
-    background: rgba(100, 149, 237, 0.8);
-    color: white;
-    padding: 0.25rem 0.5rem;
-    border-radius: 12px;
-    font-weight: bold;
-    display: inline-block;
-    margin-bottom: 0.5rem;
-}
-
-.modal-content .card-rarity {
-    text-transform: capitalize;
-    font-weight: bold;
-}
-
-.card-description {
-    background: rgba(255, 255, 255, 0.05);
-    padding: 1rem;
-    border-radius: 8px;
-    margin-bottom: 1rem;
-    line-height: 1.5;
-}
-
-.modal-actions {
-    display: flex;
-    gap: 0.5rem;
-    justify-content: flex-end;
-}
-
-.modal-btn {
-    padding: 0.75rem 1.5rem;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: bold;
-    transition: all 0.3s ease;
-}
-
-.modal-btn.add-btn {
-    background: rgba(34, 197, 94, 0.8);
-    color: white;
-}
-
-.modal-btn.add-btn:hover {
-    background: rgba(34, 197, 94, 1);
-    transform: translateY(-2px);
-}
-
-.modal-btn.remove-btn {
-    background: rgba(239, 68, 68, 0.8);
-    color: white;
-}
-
-.modal-btn.remove-btn:hover {
-    background: rgba(239, 68, 68, 1);
-    transform: translateY(-2px);
-}
-
 /* Scrollbar Styling */
 .spell-grid::-webkit-scrollbar,
 .current-deck-list::-webkit-scrollbar {
@@ -572,7 +416,7 @@
     }
     
     .spell-grid {
-        grid-template-columns: repeat(auto-fill, 140px);
+        grid-template-columns: repeat(auto-fill, 120px);
     }
 }
 
@@ -583,13 +427,13 @@
         gap: 0.5rem;
     }
     
-    .header-actions {
+    .deck-builder .header-actions {
         order: 3;
         width: 100%;
         justify-content: center;
     }
     
-    .screen-title {
+    .deck-builder .screen-title {
         font-size: 1.4rem;
     }
     
@@ -598,13 +442,8 @@
     }
     
     .spell-grid {
-        grid-template-columns: repeat(auto-fill, 140px);
+        grid-template-columns: repeat(auto-fill, 100px);
         gap: 0.5rem;
-    }
-    
-    .modal-content {
-        padding: 1rem;
-        margin: 1rem;
     }
 }
 
@@ -767,7 +606,7 @@
 }
 
 /* 4. Back button as primary */
-.header-btn.back-btn {
+.deck-builder .header-btn.back-btn {
     background: linear-gradient(90deg, #1976d2 60%, #64b5f6 100%);
     border: 2px solid #87CEEB;
     color: #fff;
@@ -775,7 +614,7 @@
     box-shadow: 0 2px 8px rgba(30,30,50,0.13);
     transition: background 0.2s, border 0.2s;
 }
-.header-btn.back-btn:hover {
+.deck-builder .header-btn.back-btn:hover {
     background: linear-gradient(90deg, #64b5f6 60%, #1976d2 100%);
     border-color: #FFD700;
     color: #FFD700;

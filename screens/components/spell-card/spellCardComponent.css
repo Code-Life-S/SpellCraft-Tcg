@@ -1,4 +1,4 @@
-/* Base Card Styles - shared by game screen, arena, deck builder, mulligan */
+/* Base Card Styles - shared by all screens (hand, arena, deck builder, mulligan, upgrade choices) */
 .card, .mulligan-card {
     width: 140px;
     height: 200px;
@@ -12,6 +12,8 @@
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
+    --card-hover-transform: translateY(-40px) scale(1.25);
+    --card-hover-shadow: 0 25px 50px rgba(0,0,0,0.7);
 }
 
 .card {
@@ -24,45 +26,27 @@
     box-shadow: 0 8px 16px rgba(0,0,0,0.3), 0 0 15px rgba(50, 205, 50, 0.4);
 }
 
-/* Rarity borders and glow */
-.card.legendary {
-    border-color: #FF8C00;
-    box-shadow: 0 0 20px rgba(255,140,0,0.5), 0 10px 20px rgba(0,0,0,0.4);
+/* Rarity borders (shared by card and mulligan-card) */
+.card.legendary, .mulligan-card.legendary { border-color: #FF8C00; }
+.card.epic, .mulligan-card.epic { border-color: #9932CC; }
+.card.rare, .mulligan-card.rare { border-color: #0080FF; }
+.card.common { border-color: #808080; }
+
+/* Rarity glow for playable cards */
+.card.legendary { box-shadow: 0 0 20px rgba(255,140,0,0.5), 0 10px 20px rgba(0,0,0,0.4); }
+.card.epic { box-shadow: 0 0 15px rgba(153,50,204,0.4), 0 10px 20px rgba(0,0,0,0.4); }
+.card.rare { box-shadow: 0 0 10px rgba(0,128,255,0.3), 0 10px 20px rgba(0,0,0,0.4); }
+
+/* Compact hover variant for grid/choice layouts */
+.card.card-compact-hover {
+    --card-hover-transform: translateY(-8px) scale(1.08);
+    --card-hover-shadow: 0 20px 40px rgba(0,0,0,0.6);
 }
 
-.card.epic {
-    border-color: #9932CC;
-    box-shadow: 0 0 15px rgba(153,50,204,0.4), 0 10px 20px rgba(0,0,0,0.4);
-}
-
-.card.rare {
-    border-color: #0080FF;
-    box-shadow: 0 0 10px rgba(0,128,255,0.3), 0 10px 20px rgba(0,0,0,0.4);
-}
-
-.card.common {
-    border-color: #808080;
-}
-
-.mulligan-card.legendary { border-color: #FF8C00; }
-.mulligan-card.epic { border-color: #9932CC; }
-.mulligan-card.rare { border-color: #0080FF; }
-
-/* Unplayable cards styling */
-.card[style*="opacity: 0.5"] {
-    filter: grayscale(50%);
-    cursor: not-allowed;
-}
-
-.card[style*="opacity: 0.5"]:hover {
-    transform: translateY(-5px) scale(1.02);
-    box-shadow: 0 15px 25px rgba(0,0,0,0.5);
-}
-
-/* Hover effects - game screen / deck builder cards */
+/* Hover effects - game screen cards */
 .card:hover {
-    transform: translateY(-40px) scale(1.25);
-    box-shadow: 0 25px 50px rgba(0,0,0,0.7);
+    transform: var(--card-hover-transform);
+    box-shadow: var(--card-hover-shadow);
     z-index: 100;
 }
 
@@ -74,6 +58,36 @@
 .card:hover .card-name {
     font-size: 14px;
     text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+}
+
+/* Selected state (player hand) */
+.card.selected {
+    transform: translateY(-15px);
+    border-color: #FFD700;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+}
+
+/* Unplayable state (not enough mana in hand) */
+.card.unplayable {
+    opacity: 0.5;
+    filter: grayscale(50%);
+    cursor: not-allowed;
+}
+
+.card.unplayable:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 15px 25px rgba(0,0,0,0.5);
+}
+
+/* Casting animation */
+.card.casting {
+    animation: cardCast 0.5s ease-out;
+}
+
+@keyframes cardCast {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    50% { transform: translateY(-30px) scale(1.1); opacity: 0.8; }
+    100% { transform: translateY(0) scale(0.9); opacity: 0; }
 }
 
 /* Hover effects - mulligan cards */
@@ -213,18 +227,7 @@
     z-index: 2;
 }
 
-/* Mulligan replace animation */
-.card.mulligan-replacing {
-    animation: mulliganReplace 0.8s ease-in-out;
-}
-
-@keyframes mulliganReplace {
-    0% { transform: scale(1) rotateY(0deg); opacity: 1; }
-    50% { transform: scale(1.1) rotateY(90deg); opacity: 0.5; }
-    100% { transform: scale(1) rotateY(180deg); opacity: 1; }
-}
-
-/* Responsive Design */
+/* Responsive Design - all screens share the same card breakpoints */
 @media (max-width: 1200px) {
     .card, .mulligan-card {
         width: 120px;
@@ -251,6 +254,30 @@
     .card-text {
         font-size: 10px;
         min-height: 35px;
+        height: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .card, .mulligan-card {
+        width: 100px;
+        height: 140px;
+    }
+
+    .card-art {
+        width: 70px;
+        height: 55px;
+        font-size: 22px;
+        margin: 20px auto 5px;
+    }
+
+    .card-name {
+        font-size: 10px;
+    }
+
+    .card-text {
+        font-size: 9px;
+        min-height: 30px;
         height: auto;
     }
 }

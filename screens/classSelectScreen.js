@@ -14,6 +14,13 @@ class ClassSelectScreen extends BaseScreen {
     }
 
     async setupContent() {
+        try {
+            if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
+                await window.templateLoader.loadCSS('screens/shared/screenCommon.css', 'screens-shared-screenCommon-css');
+            }
+        } catch (error) {
+            console.warn('Failed to load shared CSS:', error);
+        }
         const html = await window.templateLoader.loadScreenTemplate('screens', 'classSelectScreen');
         this.element.innerHTML = html;
 

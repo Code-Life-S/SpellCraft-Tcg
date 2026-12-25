@@ -51,14 +51,16 @@ class SpellCardComponent {
      * @param {string} [options.baseClass='card'] - Base CSS class ('card' or 'mulligan-card')
      * @param {string[]} [options.extraClasses=[]] - Additional CSS classes
      * @param {boolean} [options.disabled=false] - If true, adds .disabled class
+     * @param {boolean} [options.unplayable=false] - If true, adds .unplayable class
      * @returns {HTMLElement} div with card structure
      */
     static createCardElement(card, options = {}) {
-        const { baseClass = 'card', extraClasses = [], disabled = false, locked = false, lockReason = '' } = options;
+        const { baseClass = 'card', extraClasses = [], disabled = false, locked = false, lockReason = '', unplayable = false } = options;
 
         const classes = [baseClass, card.rarity || 'common', ...extraClasses];
         if (disabled) classes.push('disabled');
         if (locked) classes.push('locked');
+        if (unplayable) classes.push('unplayable');
         // Class-specific visual class
         if (card.class) {
             classes.push('card-class-' + card.class);

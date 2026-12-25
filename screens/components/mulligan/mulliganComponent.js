@@ -32,14 +32,31 @@ class MulliganComponent {
         var overlay = document.createElement('div');
         overlay.id = 'mulligan-overlay';
         overlay.className = 'mulligan-overlay';
-        overlay.innerHTML =
-            '<div class="mulligan-panel">' +
-                '<div class="mulligan-hand" id="mulligan-hand"></div>' +
-                '<div class="mulligan-bottom">' +
-                    '<h2 class="mulligan-title">Choose cards to replace (click to toggle)</h2>' +
-                    '<button class="mulligan-confirm-btn" id="confirm-mulligan">Confirm</button>' +
-                '</div>' +
-            '</div>';
+
+        var panel = document.createElement('div');
+        panel.className = 'mulligan-panel';
+
+        var hand = document.createElement('div');
+        hand.className = 'mulligan-hand';
+        hand.id = 'mulligan-hand';
+
+        var bottom = document.createElement('div');
+        bottom.className = 'mulligan-bottom';
+
+        var title = document.createElement('h2');
+        title.className = 'mulligan-title';
+        title.textContent = 'Choose cards to replace (click to toggle)';
+
+        var confirmBtn = document.createElement('button');
+        confirmBtn.className = 'mulligan-confirm-btn';
+        confirmBtn.id = 'confirm-mulligan';
+        confirmBtn.textContent = 'Confirm';
+
+        bottom.appendChild(title);
+        bottom.appendChild(confirmBtn);
+        panel.appendChild(hand);
+        panel.appendChild(bottom);
+        overlay.appendChild(panel);
 
         var gameBoard = this.root.querySelector('.game-board');
         if (gameBoard) {

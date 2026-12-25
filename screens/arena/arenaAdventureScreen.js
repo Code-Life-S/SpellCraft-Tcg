@@ -70,6 +70,26 @@ class ArenaAdventureScreen extends GameplayScreenBase {
     handleBossPreMechanicsDeathCheck() {
     }
 
+    getEnemyBoardSelector() {
+        return '#enemy-area';
+    }
+
+    getHeaderMode() {
+        return 'arena';
+    }
+
+    getGameOverOptions() {
+        return {
+            defaultTitle: 'Victory!',
+            defaultMessage: 'You conquered the arena!',
+            buttonText: 'Back to Menu',
+            onButtonClick: () => {
+                ArenaStateManager.clearState();
+                this.navigateTo('mainmenu');
+            }
+        };
+    }
+
     async setupContent() {
         try {
             const html = await window.templateLoader.loadScreenTemplate('screens/arena', 'arenaAdventureScreen');
@@ -82,46 +102,10 @@ class ArenaAdventureScreen extends GameplayScreenBase {
         await this.loadSharedCSS();
 
         // Create shared component instances
-        this.headerComp = new GameHeaderComponent({
-            mode: 'arena',
-            onHomeClick: () => this.backToMenu(),
-            onToggleHistory: () => this.sidebarManager.toggle('history'),
-            onToggleDeck: () => this.sidebarManager.toggle('deck'),
-            onToggleSound: () => this.audioCtrl.toggleSound(),
-            onToggleMusic: () => this.audioCtrl.toggleMusic()
-        });
-        const gameBoard = this.element.querySelector('.game-board');
-        if (gameBoard) {
-            gameBoard.prepend(this.headerComp.render());
-        }
-        this.sidebarManager = new SidebarManagerComponent(this.element, {
-            getHistoryButton: () => this.headerComp?.getHistoryButton(),
-            getDeckButton: () => this.headerComp?.getDeckButton()
-        });
-        this.audioCtrl = new AudioController(this.soundManager);
-        this.gameOverOverlay = new GameOverOverlayComponent(this.element, {
-            defaultTitle: 'Victory!',
-            defaultMessage: 'You conquered the arena!',
-            buttonText: 'Back to Menu',
-            onButtonClick: () => {
-                ArenaStateManager.clearState();
-                this.navigateTo('mainmenu');
-            }
-        });
-        let arenaGB = this.element.querySelector('.game-board');
-        if (arenaGB) {
-            arenaGB.appendChild(this.gameOverOverlay.render());
-        }
+        this.createSharedComponents();
         this.sidebarManager.init();
         this.audioCtrl.init();
         this.audioCtrl.updateButtons(this.headerComp);
-        this.visualEffects = new VisualEffectsComponent(this.element);
-        this.enemyBoard = new EnemyBoardComponent(this.element, '#enemy-area');
-        this.enemyInfoPanel = new EnemyInfoPanelComponent(this.element, '#enemy-info-panel');
-        this.mulliganComp = new MulliganComponent(this.element);
-        this.playerHandComp = new PlayerHandComponent(this.element, '#player-hand');
-        this.deckTracker = new DeckTrackerComponent(this.element, '.deck-tracker');
-        this.actionHistoryComp = new ActionHistoryComponent(this.element, '#action-history');
 
         await this.initializeManagers();
 

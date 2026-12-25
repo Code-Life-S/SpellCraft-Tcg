@@ -12,6 +12,13 @@ class MainMenuScreen extends BaseScreen {
 
     async setupContent() {
         try {
+            if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
+                try {
+                    await window.templateLoader.loadCSS('screens/shared/screenCommon.css', 'screens-shared-screenCommon-css');
+                } catch (error) {
+                    console.warn('Failed to load shared CSS:', error);
+                }
+            }
             // Load HTML template from external file
             const html = await window.templateLoader.loadScreenTemplate('screens/mainmenu', 'mainMenuScreen');
             this.element.innerHTML = html;

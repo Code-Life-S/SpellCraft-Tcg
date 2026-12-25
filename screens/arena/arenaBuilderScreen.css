@@ -1,44 +1,22 @@
 .arena-builder {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
     color: #fff;
     overflow: hidden;
 }
 
 /* Header Styles */
 .arena-builder-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     padding: 20px 30px;
-    background: rgba(0, 0, 0, 0.3);
     border-bottom: 2px solid rgba(255, 215, 0, 0.3);
     min-height: 80px;
 }
 
 .header-btn {
-    background: linear-gradient(145deg, rgba(30, 30, 50, 0.9), rgba(50, 50, 80, 0.9));
-    border: 2px solid rgba(255, 215, 0, 0.6);
-    border-radius: 8px;
-    color: #fff;
     padding: 10px 15px;
-    cursor: pointer;
-    transition: all 0.3s ease;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     gap: 8px;
-    font-family: inherit;
     font-size: 14px;
-}
-
-.header-btn:hover {
-    background: linear-gradient(145deg, rgba(50, 50, 80, 0.9), rgba(70, 70, 100, 0.9));
-    border-color: #FFD700;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
 }
 
 .header-btn .btn-icon {
@@ -113,12 +91,6 @@
     flex-wrap: wrap;
 }
 
-/* Override game screen's dramatic hover for card choices */
-.card-choices .card:hover {
-    transform: translateY(-10px) scale(1.08);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-}
-
 .selection-instruction {
     color: #ccc;
     font-size: 16px;
@@ -150,25 +122,17 @@
 }
 
 .start-arena-btn {
-    background: linear-gradient(145deg, rgba(255, 215, 0, 0.2), rgba(255, 165, 0, 0.2));
     border: 3px solid #FFD700;
     border-radius: 12px;
-    color: #FFD700;
     padding: 20px 40px;
     font-size: 20px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.3s ease;
     display: flex;
     align-items: center;
     gap: 15px;
-    font-family: inherit;
 }
 
 .start-arena-btn:hover {
-    background: linear-gradient(145deg, rgba(255, 215, 0, 0.3), rgba(255, 165, 0, 0.3));
     transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
 }
 
 .start-arena-btn .btn-icon {
@@ -340,7 +304,6 @@
     font-weight: bold;
 }
 
-/* Card Choice Styles - Match Game Screen Player Hand Cards */
 /* Responsive Design */
 @media (max-width: 1200px) {
     .arena-builder-content {
