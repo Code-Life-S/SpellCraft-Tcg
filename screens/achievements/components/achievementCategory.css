@@ -17,7 +17,7 @@
 
 .achievement-category-counter {
     font-size: 13px;
-    color: #aaa;
+    color: var(--sc-text-muted);
 }
 
 .achievement-category-progress {

@@ -4,12 +4,12 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    background: linear-gradient(135deg, var(--sc-bg-deep) 0%, var(--sc-bg-mid) 50%, var(--sc-bg-navy) 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    color: #FFD700;
+    color: var(--sc-gold);
     font-family: Arial, sans-serif;
     z-index: 10001;
 }
@@ -26,7 +26,7 @@
 
 .app-error-desc {
     font-size: 1.2rem;
-    color: #FFD700;
+    color: var(--sc-gold);
     max-width: 600px;
 }
 
@@ -37,7 +37,7 @@
 .app-error-btn {
     padding: 12px 24px;
     background: linear-gradient(145deg, rgba(220,20,60,0.8), rgba(139,0,0,0.8));
-    border: 2px solid #DC143C;
+    border: 2px solid var(--sc-danger);
     border-radius: 8px;
     color: white;
     font-size: 1rem;

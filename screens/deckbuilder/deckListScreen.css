@@ -3,7 +3,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    background: linear-gradient(135deg, var(--sc-bg-deep) 0%, var(--sc-bg-mid) 50%, var(--sc-bg-navy) 100%);
     color: #fff;
 }
 .deck-list-header {
@@ -15,17 +15,17 @@
     border-bottom: 2px solid rgba(255,215,0,0.2);
     gap: 1rem;
 }
-.screen-title {
+.deck-list-screen .screen-title {
     font-size: 1.6rem;
     font-weight: bold;
     display: flex;
     align-items: center;
     gap: 0.5rem;
 }
-.title-icon {
+.deck-list-screen .title-icon {
     font-size: 2rem;
 }
-.header-btn {
+.deck-list-screen .header-btn {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -39,10 +39,10 @@
     font-weight: bold;
     transition: background 0.2s, border 0.2s;
 }
-.header-btn:hover {
+.deck-list-screen .header-btn:hover {
     background: rgba(100,149,237,0.18);
-    border-color: #FFD700;
-    color: #FFD700;
+    border-color: var(--sc-gold);
+    color: var(--sc-gold);
 }
 .deck-list-content {
     flex: 1;
@@ -88,28 +88,27 @@
 }
 .deck-list-count {
     font-size: 0.95rem;
-    color: #FFD700;
+    color: var(--sc-gold);
     margin-left: 1.2rem;
     margin-right: 1.2rem;
 }
-.delete-deck-btn {
+.deck-list-screen .delete-deck-btn {
     background: none;
     border: none;
-    color: #DC143C;
+    color: var(--sc-danger);
     font-size: 1.3rem;
     cursor: pointer;
     border-radius: 6px;
     padding: 0.2rem 0.6rem;
     transition: background 0.2s, color 0.2s;
 }
-.delete-deck-btn:hover {
+.deck-list-screen .delete-deck-btn:hover {
     background: rgba(220,20,60,0.13);
     color: #fff;
 }
-.empty-deck-message {
-    color: #aaa;
+.deck-list-screen .empty-deck-message {
+    color: var(--sc-text-muted);
     font-size: 1.1rem;
     margin-top: 2rem;
     text-align: center;
-    display: none;
 } 

@@ -1,5 +1,5 @@
 .achievement-detail {
-    background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+    background: linear-gradient(135deg, #0f0f23 0%, var(--sc-bg-deep) 100%);
     border: 1px solid #333;
     border-radius: 8px;
     padding: 16px;
@@ -65,14 +65,14 @@
 }
 
 .achievement-detail-description {
-    color: #ccc;
+    color: var(--sc-text-soft);
     font-size: 13px;
     line-height: 1.5;
     margin-bottom: 12px;
 }
 
 .achievement-detail-reward {
-    color: #aaa;
+    color: var(--sc-text-muted);
     font-size: 12px;
     margin-bottom: 8px;
 }
@@ -82,7 +82,7 @@
 }
 
 .reward-value {
-    color: #FFD700;
+    color: var(--sc-gold);
     font-weight: bold;
 }
 
@@ -90,8 +90,8 @@
     margin-top: 8px;
 }
 
-.progress-text {
-    color: #aaa;
+.achievement-detail .progress-text {
+    color: var(--sc-text-muted);
     font-size: 12px;
     margin-bottom: 4px;
 }

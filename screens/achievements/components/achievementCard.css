@@ -18,12 +18,12 @@
 }
 
 .achievement-card.selected {
-    border: 2px solid #FFD700;
+    border: 2px solid var(--sc-gold);
     box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
 }
 
 .achievement-card.unlocked {
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    background: linear-gradient(135deg, var(--sc-bg-deep) 0%, var(--sc-bg-mid) 100%);
     border: 1px solid #4a9eff;
 }
 
@@ -47,7 +47,7 @@
 .achievement-name {
     font-size: 12px;
     text-align: center;
-    color: #ccc;
+    color: var(--sc-text-soft);
     line-height: 1.3;
     max-height: 32px;
     overflow: hidden;

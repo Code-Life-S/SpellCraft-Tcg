@@ -23,23 +23,16 @@ class DeckBuilderScreen extends BaseScreen {
 
     async setupContent() {
         try {
+            // Load shared component CSS before screen-specific CSS
+            if (window.templateLoader && typeof window.templateLoader.loadCSSList === 'function') {
+                await window.templateLoader.loadCSSList([
+                    'screens/components/spell-card/spellCardComponent.css'
+                ]);
+            }
+
             // Load HTML template from external file
             const html = await window.templateLoader.loadScreenTemplate('screens/deckbuilder', 'deckBuilderScreen');
             this.element.innerHTML = html;
-
-            // Load shared component CSS
-            const componentCSS = [
-                'screens/components/spell-card/spellCardComponent.css'
-            ];
-            for (const cssPath of componentCSS) {
-                try {
-                    if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-                        await window.templateLoader.loadCSS(cssPath, cssPath.replace(/[\/\.]/g, '-'));
-                    }
-                } catch (error) {
-                    console.warn('Failed to load component CSS:', error);
-                }
-            }
 
             // Initialize card manager
             this.cardManager = new CardManager();
@@ -59,7 +52,7 @@ class DeckBuilderScreen extends BaseScreen {
             console.log('✅ DeckBuilderScreen content setup complete');
         } catch (error) {
             console.error('Failed to setup DeckBuilderScreen content:', error);
-            this.element.innerHTML = '<div class="error-message" style="color:#DC143C;text-align:center;padding:40px;">Failed to load deck builder.</div>';
+            this.element.innerHTML = '<div class="error-message">Failed to load deck builder.</div>';
         }
     }
 
@@ -148,8 +141,9 @@ class DeckBuilderScreen extends BaseScreen {
         );
 
         // Spell grid interactions
+        const spellGrid = this.element.querySelector('.spell-grid');
         this.addEventListenerSafe(
-            this.element.querySelector('.spell-grid'),
+            spellGrid,
             'click',
             (e) => {
                 const spellCard = e.target.closest('.card');
@@ -158,16 +152,39 @@ class DeckBuilderScreen extends BaseScreen {
                 }
             }
         );
+        this.addEventListenerSafe(
+            spellGrid,
+            'keydown',
+            (e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                const spellCard = e.target.closest('.card');
+                if (!spellCard) return;
+                e.preventDefault();
+                this.handleSpellCardClick(spellCard);
+            }
+        );
 
         // Deck list interactions
+        const deckCardsList = this.element.querySelector('.deck-cards-list');
         this.addEventListenerSafe(
-            this.element.querySelector('.deck-cards-list'),
+            deckCardsList,
             'click',
             (e) => {
                 const deckCard = e.target.closest('.deck-card');
                 if (deckCard) {
                     this.handleDeckCardClick(deckCard);
                 }
+            }
+        );
+        this.addEventListenerSafe(
+            deckCardsList,
+            'keydown',
+            (e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                const deckCard = e.target.closest('.deck-card');
+                if (!deckCard) return;
+                e.preventDefault();
+                this.handleDeckCardClick(deckCard);
             }
         );
     }
@@ -316,6 +333,8 @@ class DeckBuilderScreen extends BaseScreen {
                 extraClasses: ['card-compact-hover']
             });
             cardEl.dataset.spellId = spell.id;
+            cardEl.setAttribute('role', 'button');
+            cardEl.setAttribute('tabindex', '0');
 
             if (!isLocked && countInDeck > 0) {
                 const badge = document.createElement('div');
@@ -341,6 +360,8 @@ class DeckBuilderScreen extends BaseScreen {
             const fragment = template.content.cloneNode(true);
             const item = fragment.querySelector('.deck-card');
             item.dataset.spellId = card.id;
+            item.setAttribute('role', 'button');
+            item.setAttribute('tabindex', '0');
             item.querySelector('.builder-deck-list-mana').textContent = card.mana;
             item.querySelector('.builder-deck-list-art').textContent = card.art;
             item.querySelector('.builder-deck-list-name').textContent = card.name;

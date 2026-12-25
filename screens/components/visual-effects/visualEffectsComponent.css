@@ -54,7 +54,7 @@
 }
 
 .damage-number {
-    color: #DC143C;
+    color: var(--sc-danger);
     text-shadow: 0 0 5px rgba(220, 20, 60, 0.5);
 }
 
@@ -76,13 +76,6 @@
 /* Screen shake */
 .screen-shake {
     animation: screenShake 0.3s ease-in-out;
-}
-
-@keyframes screenShake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-5px); }
-    50% { transform: translateX(5px); }
-    75% { transform: translateX(-3px); }
 }
 
 /* Particle trail */
@@ -169,6 +162,6 @@
 
 @keyframes manaPulse {
     0% { transform: scale(1); }
-    50% { transform: scale(1.3); color: #FFD700; }
+    50% { transform: scale(1.3); color: var(--sc-gold); }
     100% { transform: scale(1); }
 }

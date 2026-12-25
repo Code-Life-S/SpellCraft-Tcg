@@ -7,22 +7,14 @@ class AchievementsScreen extends BaseScreen {
     }
 
     async setupContent() {
-        var cssFiles = [
-            'screens/shared/screenCommon.css',
-            'screens/achievements/components/achievementCard.css',
-            'screens/achievements/components/achievementDetail.css',
-            'screens/achievements/components/achievementCategory.css',
-            'screens/achievements/achievementsScreen.css',
-            'screens/components/achievement-toast/achievementToast.css'
-        ];
-        for (var i = 0; i < cssFiles.length; i++) {
-            try {
-                if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-                    await window.templateLoader.loadCSS(cssFiles[i], cssFiles[i].replace(/[\/\.]/g, '-'));
-                }
-            } catch (error) {
-                console.warn('Failed to load achievement CSS:', error);
-            }
+        if (window.templateLoader && typeof window.templateLoader.loadCSSList === 'function') {
+            await window.templateLoader.loadCSSList([
+                'screens/shared/screenCommon.css',
+                'screens/achievements/components/achievementCard.css',
+                'screens/achievements/components/achievementDetail.css',
+                'screens/achievements/components/achievementCategory.css',
+                'screens/components/achievement-toast/achievementToast.css'
+            ]);
         }
         const html = await window.templateLoader.loadScreenTemplate('screens/achievements', 'achievementsScreen');
         this.element.innerHTML = html;
@@ -126,8 +118,8 @@ class AchievementsScreen extends BaseScreen {
         var victoriesEl = this.element.querySelector('#stat-victories');
         var spellsEl = this.element.querySelector('#stat-spells');
 
-        if (bestWaveEl) bestWaveEl.textContent = localStorage.getItem('bestWave') || '0';
-        if (spellsEl) spellsEl.textContent = localStorage.getItem('spellsCast') || '0';
+        if (bestWaveEl) bestWaveEl.textContent = StateManager.getNumber(StateManager.KEYS.BEST_WAVE, 0).toString();
+        if (spellsEl) spellsEl.textContent = StateManager.getNumber(StateManager.KEYS.SPELLS_CAST, 0).toString();
 
         if (victoriesEl) {
             var totalWon = 0;

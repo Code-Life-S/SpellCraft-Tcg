@@ -10,7 +10,7 @@
     min-height: 80px;
 }
 
-.header-btn {
+.arena-builder .header-btn {
     padding: 10px 15px;
     border-radius: 8px;
     display: flex;
@@ -19,30 +19,30 @@
     font-size: 14px;
 }
 
-.header-btn .btn-icon {
+.arena-builder .header-btn .sc-btn-icon {
     font-size: 16px;
 }
 
-.header-btn .btn-text {
+.arena-builder .header-btn .sc-btn-text {
     font-weight: bold;
 }
 
-.screen-title {
+.arena-builder .screen-title {
     display: flex;
     align-items: center;
     gap: 15px;
     margin: 0;
     font-size: 28px;
     font-weight: bold;
-    color: #FFD700;
+    color: var(--sc-gold);
     text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
 }
 
-.title-icon {
+.arena-builder .title-icon {
     font-size: 32px;
 }
 
-.header-actions {
+.arena-builder .header-actions {
     display: flex;
     gap: 15px;
 }
@@ -78,7 +78,7 @@
 
 .selection-title {
     font-size: 24px;
-    color: #FFD700;
+    color: var(--sc-gold);
     margin-bottom: 30px;
     text-align: center;
 }
@@ -92,7 +92,7 @@
 }
 
 .selection-instruction {
-    color: #ccc;
+    color: var(--sc-text-soft);
     font-size: 16px;
     text-align: center;
     margin: 0;
@@ -110,19 +110,19 @@
 
 .complete-title {
     font-size: 32px;
-    color: #FFD700;
+    color: var(--sc-gold);
     margin-bottom: 20px;
     text-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
 }
 
 .complete-message {
     font-size: 18px;
-    color: #ccc;
+    color: var(--sc-text-soft);
     margin-bottom: 30px;
 }
 
 .start-arena-btn {
-    border: 3px solid #FFD700;
+    border: 3px solid var(--sc-gold);
     border-radius: 12px;
     padding: 20px 40px;
     font-size: 20px;
@@ -135,7 +135,7 @@
     transform: translateY(-3px);
 }
 
-.start-arena-btn .btn-icon {
+.start-arena-btn .sc-btn-icon {
     font-size: 24px;
 }
 
@@ -152,9 +152,9 @@
     overflow: hidden;
 }
 
-.section-title {
+.arena-builder .section-title {
     font-size: 18px;
-    color: #FFD700;
+    color: var(--sc-gold);
     margin: 0 0 15px 0;
     text-align: center;
     border-bottom: 1px solid rgba(255, 215, 0, 0.3);
@@ -176,12 +176,12 @@
     font-size: 16px;
 }
 
-.progress-text {
-    color: #ccc;
+.arena-builder .progress-text {
+    color: var(--sc-text-soft);
 }
 
 .progress-count {
-    color: #FFD700;
+    color: var(--sc-gold);
     font-weight: bold;
 }
 
@@ -195,7 +195,7 @@
 
 .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #FFD700, #FFA500);
+    background: linear-gradient(90deg, var(--sc-gold), var(--sc-warning));
     border-radius: 4px;
     transition: width 0.3s ease;
     width: var(--progress-width, 0%);
@@ -246,7 +246,7 @@
 
 .arena-card-mana {
     font-size: 12px;
-    color: #87CEEB;
+    color: var(--sc-sky);
     background: rgba(135, 206, 235, 0.2);
     padding: 2px 6px;
     border-radius: 4px;
@@ -254,20 +254,20 @@
 
 .arena-card-count {
     font-size: 12px;
-    color: #FFD700;
+    color: var(--sc-gold);
     font-weight: bold;
     min-width: 24px;
     text-align: center;
 }
 
 /* Mana Curve */
-.mana-curve-section {
+.arena-builder .mana-curve-section {
     background: rgba(255, 255, 255, 0.05);
     border-radius: 10px;
     padding: 15px;
 }
 
-.mana-chart {
+.arena-builder .mana-chart {
     display: flex;
     align-items: end;
     justify-content: space-between;
@@ -275,32 +275,32 @@
     gap: 4px;
 }
 
-.mana-bar {
+.arena-builder .mana-bar {
     flex: 1;
-    background: linear-gradient(to top, #FFD700, #FFA500);
+    background: linear-gradient(to top, var(--sc-gold), var(--sc-warning));
     border-radius: 2px 2px 0 0;
     height: var(--bar-height, 4px);
     position: relative;
     transition: height 0.3s ease;
 }
 
-.mana-bar-label {
+.arena-builder .mana-bar-label {
     position: absolute;
     bottom: -20px;
     left: 50%;
     transform: translateX(-50%);
     font-size: 10px;
-    color: #ccc;
+    color: var(--sc-text-soft);
     text-align: center;
 }
 
-.mana-bar-count {
+.arena-builder .mana-bar-count {
     position: absolute;
     top: -18px;
     left: 50%;
     transform: translateX(-50%);
     font-size: 10px;
-    color: #FFD700;
+    color: var(--sc-gold);
     font-weight: bold;
 }
 
@@ -326,8 +326,6 @@
         flex: 1;
     }
 }
-
-.hidden { display: none !important; }
 
 @media (max-width: 768px) {
     .arena-builder-header {

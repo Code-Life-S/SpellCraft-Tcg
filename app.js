@@ -119,7 +119,7 @@ class SpellCasterApp {
         try {
             const html = await window.templateLoader.loadHTML('screens/loading/loadingScreen.html');
             document.body.innerHTML = html;
-            await window.templateLoader.loadCSS('screens/loading/loadingScreen.css', 'loadingScreen');
+            await window.templateLoader.loadCSSList(['screens/loading/loadingScreen.css']);
         } catch (error) {
             console.error('Failed to load loading screen template, using fallback:', error);
             document.body.innerHTML = '<div id="app-loading" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFD700;font-family:Arial,sans-serif;z-index:10000;"><div style="text-align:center;margin-bottom:40px;"><div style="font-size:4rem;margin-bottom:20px;animation:spin 2s linear infinite;">🔮</div><h1 style="font-size:3rem;margin:0;text-shadow:0 0 20px rgba(255,215,0,0.8);">Spell Caster</h1><p style="font-size:1.2rem;margin:10px 0;color:#87CEEB;">Wave Defense TCG</p></div><div style="display:flex;flex-direction:column;align-items:center;gap:20px;"><div style="width:200px;height:4px;background:rgba(255,215,0,0.3);border-radius:2px;overflow:hidden;"><div id="loading-progress" style="width:0%;height:100%;background:linear-gradient(90deg,#FFD700,#FFA500);border-radius:2px;transition:width 0.3s ease;"></div></div><div id="loading-status" style="font-size:1rem;color:#87CEEB;text-align:center;min-height:24px;">Initializing...</div></div><style>@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}</style></div>';
@@ -279,54 +279,64 @@ class SpellCasterApp {
      */
     async showErrorMessage(message) {
         try {
-            // Load error template HTML
+            // Load error screen styles and template
+            await window.templateLoader.loadCSSList(['screens/loading/errorScreen.css']);
             const html = await window.templateLoader.loadHTML('screens/loading/errorScreen.html');
-            let container = document.createElement('div');
+            const container = document.createElement('div');
             container.innerHTML = html;
-            
+
             // Find and populate elements
             const errorMessage = container.querySelector('#app-error-message');
             if (errorMessage) errorMessage.textContent = message;
-            
+
             // Add to DOM
             document.body.appendChild(container.firstElementChild);
-            
+
             // Add reload listener
             const reloadBtn = container.querySelector('#error-reload');
             if (reloadBtn) {
-                reloadBtn.addEventListener('click', function() { 
-                    location.reload(); 
+                reloadBtn.addEventListener('click', function() {
+                    location.reload();
                 });
             }
-            
+
         } catch (error) {
-            // Fallback error message
+            // Fallback error screen, using shared error CSS when available
+            if (!document.getElementById(window.templateLoader.getCSSId('screens/loading/errorScreen.css'))) {
+                const link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.href = 'screens/loading/errorScreen.css';
+                document.head.appendChild(link);
+            }
+
             const container = document.createElement('div');
-            container.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:20px;';
-            
-            const icon = document.createElement('div');
-            icon.textContent = '\u26A0\uFE0F';
-            icon.style.cssText = 'font-size:4rem;margin-bottom:20px;color:#DC143C;';
-            
-            const title = document.createElement('h1');
+            container.className = 'app-error';
+
+            const header = document.createElement('div');
+            header.className = 'app-error-header';
+
+            const title = document.createElement('h2');
+            title.className = 'app-error-title';
             title.textContent = 'Error';
-            title.style.cssText = 'color:#DC143C;margin-bottom:20px;';
-            
+
             const msg = document.createElement('p');
+            msg.className = 'app-error-desc';
             msg.textContent = message;
-            msg.style.cssText = 'font-size:1.2rem;margin-bottom:30px;max-width:600px;';
-            
+
+            header.appendChild(title);
+            header.appendChild(msg);
+
+            const buttons = document.createElement('div');
+            buttons.className = 'app-error-buttons';
+
             const btn = document.createElement('button');
+            btn.className = 'app-error-btn';
             btn.textContent = 'Reload Page';
-            btn.style.cssText = 'background:linear-gradient(145deg,rgba(220,20,60,0.8),rgba(139,0,0,0.8));border:2px solid #DC143C;border-radius:8px;color:white;padding:12px 24px;font-size:1rem;cursor:pointer;transition:all 0.3s ease;';
             btn.addEventListener('click', function() { location.reload(); });
-            btn.addEventListener('mouseover', function() { btn.style.transform = 'translateY(-2px)'; });
-            btn.addEventListener('mouseout', function() { btn.style.transform = 'translateY(0)'; });
-            
-            container.appendChild(icon);
-            container.appendChild(title);
-            container.appendChild(msg);
-            container.appendChild(btn);
+            buttons.appendChild(btn);
+
+            container.appendChild(header);
+            container.appendChild(buttons);
             document.body.appendChild(container);
         }
     }

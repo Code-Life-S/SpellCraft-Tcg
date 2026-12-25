@@ -39,40 +39,18 @@ class GameplayScreenBase extends BaseScreen {
     }
 
     async loadSharedCSS() {
-        try {
-            if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-                await window.templateLoader.loadCSS('screens/shared/screenCommon.css', 'screens-shared-screenCommon-css');
-            }
-        } catch (error) {
-            console.warn('Failed to load shared CSS:', error);
+        if (window.templateLoader && typeof window.templateLoader.loadCSSList === 'function') {
+            await window.templateLoader.loadCSSList([
+                'screens/shared/screenCommon.css',
+                'screens/shared/gameCommon.css',
+                'screens/components/spell-card/spellCardComponent.css',
+                'screens/components/visual-effects/visualEffectsComponent.css',
+                'screens/components/enemy-board/enemyBoardComponent.css',
+                'screens/components/mulligan/mulligan.css',
+                'screens/components/game-header/gameHeaderComponent.css',
+                'screens/components/enemy-info-panel/enemyInfoPanelComponent.css'
+            ]);
         }
-        try {
-            if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-                await window.templateLoader.loadCSS('screens/shared/gameCommon.css', 'screens-shared-gameCommon-css');
-            }
-        } catch (error) {
-            console.warn('Failed to load shared game CSS:', error);
-        }
-
-        var componentCSS = [
-            'screens/components/spell-card/spellCardComponent.css',
-            'screens/components/visual-effects/visualEffectsComponent.css',
-            'screens/components/enemy-board/enemyBoardComponent.css',
-            'screens/components/mulligan/mulligan.css',
-            'screens/components/game-header/gameHeaderComponent.css',
-            'screens/components/enemy-info-panel/enemyInfoPanelComponent.css'
-        ];
-        for (var i = 0; i < componentCSS.length; i++) {
-            var cssPath = componentCSS[i];
-            try {
-                if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-                    await window.templateLoader.loadCSS(cssPath, cssPath.replace(/[\/\.]/g, '-'));
-                }
-            } catch (error) {
-                console.warn('Failed to load component CSS:', error);
-            }
-        }
-
     }
 
     getHeaderMode() {

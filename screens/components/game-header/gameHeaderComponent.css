@@ -5,7 +5,7 @@
 }
 
 .game-info .round-total {
-    color: #FFD700;
+    color: var(--sc-gold);
     font-size: 26px;
     text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
 }

@@ -46,7 +46,7 @@ class ScreenManager {
      */
     async loadStyles() {
         if (this.stylesLoaded) return;
-        await window.templateLoader.loadCSS('screens/screenManager.css', 'screenManagerStyles');
+        await window.templateLoader.loadCSSList(['screens/screenManager.css']);
         this.stylesLoaded = true;
     }
 
@@ -75,91 +75,6 @@ class ScreenManager {
         
         document.body.appendChild(this.screenContainer);
         document.body.appendChild(loadingOverlay);
-    }
-
-    /**
-     * Setup global styles for screen management
-     */
-    setupGlobalStyles() {
-        const style = document.createElement('style');
-        style.textContent = `
-            .screen-container {
-                width: 100vw;
-                height: 100vh;
-                position: relative;
-                overflow: hidden;
-            }
-            
-            .screen {
-                position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                opacity: 0;
-                transform: translateY(20px);
-                transition: all 0.3s ease-in-out;
-                pointer-events: none;
-            }
-            
-            .screen.active {
-                opacity: 1;
-                transform: translateY(0);
-                pointer-events: auto;
-            }
-            
-            .screen.transitioning-out {
-                opacity: 0;
-                transform: translateY(-20px);
-                pointer-events: none;
-            }
-            
-            .loading-overlay {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100vw;
-                height: 100vh;
-                background: rgba(26, 26, 46, 0.95);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                z-index: 10000;
-                transition: opacity 0.3s ease;
-            }
-            
-            .loading-overlay.hidden {
-                opacity: 0;
-                pointer-events: none;
-            }
-            
-            .loading-content {
-                text-align: center;
-                color: #FFD700;
-            }
-            
-            .loading-spinner {
-                width: 50px;
-                height: 50px;
-                border: 3px solid rgba(255, 215, 0, 0.3);
-                border-top: 3px solid #FFD700;
-                border-radius: 50%;
-                animation: spin 1s linear infinite;
-                margin: 0 auto 20px;
-            }
-            
-            .loading-text {
-                font-size: 18px;
-                font-weight: bold;
-                text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
-            }
-            
-            @keyframes spin {
-                0% { transform: rotate(0deg); }
-                100% { transform: rotate(360deg); }
-            }
-        `;
-        document.head.appendChild(style);
     }
 
     /**

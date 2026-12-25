@@ -10,14 +10,9 @@ class DeckListScreen extends BaseScreen {
         this.cardManager = new CardManager();
         await this.cardManager.loadCards();
 
-        // Load HTML template
+        // Load HTML template (also loads deckListScreen.css)
         const html = await window.templateLoader.loadScreenTemplate('screens/deckbuilder', 'deckListScreen');
         this.element.innerHTML = html;
-
-        // Load CSS
-        if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-            await window.templateLoader.loadCSS('screens/deckbuilder/deckListScreen.css', 'deck-list-screen-css');
-        }
 
         // Initial load of decks and render
         this.loadAllDecks();
@@ -52,6 +47,8 @@ class DeckListScreen extends BaseScreen {
             const item = document.createElement('div');
             item.className = 'deck-list-item';
             item.dataset.deckId = deck.id;
+            item.setAttribute('role', 'button');
+            item.setAttribute('tabindex', '0');
 
             const classIcon = document.createElement('span');
             classIcon.className = 'deck-list-class';
@@ -122,6 +119,17 @@ class DeckListScreen extends BaseScreen {
                     const deckId = deckItem.dataset.deckId;
                     this.openDeck(deckId);
                 }
+            }
+        );
+        this.addEventListenerSafe(
+            this.element.querySelector('.deck-list'),
+            'keydown',
+            (e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                const deckItem = e.target.closest('.deck-list-item');
+                if (!deckItem || e.target.closest('.delete-deck-btn')) return;
+                e.preventDefault();
+                this.openDeck(deckItem.dataset.deckId);
             }
         );
     }

@@ -3,12 +3,18 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    background: linear-gradient(135deg, var(--sc-bg-deep) 0%, var(--sc-bg-mid) 50%, var(--sc-bg-navy) 100%);
     color: #ffffff;
     overflow: hidden;
 }
 
 /* Header */
+.deck-builder .error-message {
+    color: var(--sc-danger);
+    text-align: center;
+    padding: 40px;
+}
+
 .deck-builder-header {
     display: flex;
     align-items: center;
@@ -43,15 +49,15 @@
     background: rgba(100, 149, 237, 0.3);
 }
 
-.deck-builder .header-btn.save-btn:hover {
+.deck-builder .header-btn.save-deck-btn:hover {
     background: rgba(34, 197, 94, 0.3);
 }
 
-.deck-builder .header-btn.delete-btn:hover {
+.deck-builder .header-btn.delete-deck-btn:hover {
     background: rgba(239, 68, 68, 0.3);
 }
 
-.deck-builder .header-btn.new-btn:hover {
+.deck-builder .header-btn.new-deck-btn:hover {
     background: rgba(168, 85, 247, 0.3);
 }
 
@@ -132,7 +138,7 @@
 }
 
 .filter-select option {
-    background: #1a1a2e;
+    background: var(--sc-bg-deep);
     color: #ffffff;
 }
 
@@ -191,7 +197,7 @@
 }
 
 /* Deck Info */
-.deck-info {
+.deck-builder .deck-info {
     margin-bottom: 1rem;
     flex-shrink: 0;
 }
@@ -238,11 +244,11 @@
     font-size: 1.1rem;
 }
 
-.stat-label {
+.deck-builder .stat-label {
     color: rgba(255, 255, 255, 0.8);
 }
 
-.stat-value {
+.deck-builder .stat-value {
     font-weight: bold;
     color: #ffffff;
 }
@@ -252,12 +258,12 @@
 }
 
 /* Mana Curve */
-.mana-curve-section {
+.deck-builder .mana-curve-section {
     margin-bottom: 1rem;
     flex-shrink: 0;
 }
 
-.section-title {
+.deck-builder .section-title {
     margin: 0 0 0.5rem 0;
     font-size: 1rem;
     color: rgba(255, 255, 255, 0.9);
@@ -272,7 +278,7 @@
     align-items: end;
 }
 
-.mana-bar {
+.deck-builder .mana-bar {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -321,12 +327,6 @@
     padding-right: 0.5rem;
 }
 
-.empty-deck-message {
-    text-align: center;
-    padding: 2rem 1rem;
-    color: rgba(255, 255, 255, 0.6);
-}
-
 .empty-icon {
     font-size: 3rem;
     display: block;
@@ -336,23 +336,6 @@
 .empty-hint {
     font-size: 0.9rem;
     margin-top: 0.5rem;
-}
-
-.deck-card-item {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.5rem;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 8px;
-    margin-bottom: 0.5rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.deck-card-item:hover {
-    background: rgba(255, 255, 255, 0.1);
-    transform: translateX(4px);
 }
 
 .builder-deck-card-art {
@@ -462,14 +445,14 @@
     overflow-y: auto;
     padding: 0.5rem;
     scrollbar-width: thin;
-    scrollbar-color: #FFD700 #222;
+    scrollbar-color: var(--sc-gold) #222;
     min-height: 0;
 }
 .deck-cards-list::-webkit-scrollbar {
     width: 8px;
 }
 .deck-cards-list::-webkit-scrollbar-thumb {
-    background: #FFD700;
+    background: var(--sc-gold);
     border-radius: 4px;
 }
 .deck-cards-list::-webkit-scrollbar-track {
@@ -538,7 +521,7 @@
 .mana-filter, .rarity-filter {
     padding: 0.5rem 1.2rem 0.5rem 0.7rem;
     background: rgba(30,30,50,0.9);
-    border: 2px solid #FFD700;
+    border: 2px solid var(--sc-gold);
     border-radius: 8px;
     color: #fff;
     font-size: 1rem;
@@ -547,12 +530,12 @@
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
 .mana-filter:focus, .rarity-filter:focus {
-    border-color: #87CEEB;
+    border-color: var(--sc-sky);
     outline: none;
 }
 .clear-filters-btn {
     padding: 0.5rem 1.2rem;
-    background: linear-gradient(90deg, #FFD700 60%, #FFA500 100%);
+    background: linear-gradient(90deg, var(--sc-gold) 60%, var(--sc-warning) 100%);
     border: none;
     border-radius: 8px;
     color: #222;
@@ -564,12 +547,12 @@
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
 .clear-filters-btn:hover {
-    background: linear-gradient(90deg, #FFA500 60%, #FFD700 100%);
+    background: linear-gradient(90deg, var(--sc-warning) 60%, var(--sc-gold) 100%);
     color: #000;
 }
 
 /* 3. Mana curve styles */
-.mana-chart {
+.deck-builder .mana-chart {
     display: flex;
     align-items: flex-end;
     gap: 0.5rem;
@@ -578,7 +561,7 @@
     margin-bottom: 0.5rem;
     padding-bottom: 0.5rem;
 }
-.mana-bar {
+.deck-builder .mana-bar {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -593,22 +576,22 @@
     box-shadow: 0 2px 8px rgba(30,30,50,0.15);
     transition: height 0.3s;
 }
-.mana-bar-count {
+.deck-builder .mana-bar-count {
     font-size: 0.95rem;
-    color: #FFD700;
+    color: var(--sc-gold);
     font-weight: bold;
     margin-top: 0.2rem;
 }
-.mana-bar-label {
+.deck-builder .mana-bar-label {
     font-size: 0.85rem;
-    color: #87CEEB;
+    color: var(--sc-sky);
     margin-top: 0.1rem;
 }
 
 /* 4. Back button as primary */
 .deck-builder .header-btn.back-btn {
     background: linear-gradient(90deg, #1976d2 60%, #64b5f6 100%);
-    border: 2px solid #87CEEB;
+    border: 2px solid var(--sc-sky);
     color: #fff;
     font-weight: bold;
     box-shadow: 0 2px 8px rgba(30,30,50,0.13);
@@ -616,6 +599,6 @@
 }
 .deck-builder .header-btn.back-btn:hover {
     background: linear-gradient(90deg, #64b5f6 60%, #1976d2 100%);
-    border-color: #FFD700;
-    color: #FFD700;
+    border-color: var(--sc-gold);
+    color: var(--sc-gold);
 }

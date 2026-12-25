@@ -1,6 +1,6 @@
 /* Enemy Info Panel Component Styles */
 .info-panel-header {
-    color: #FFD700;
+    color: var(--sc-gold);
     font-weight: bold;
     font-size: 14px;
     text-align: center;
@@ -26,7 +26,7 @@
 .info-enemy-name {
     font-size: 16px;
     font-weight: bold;
-    color: #FFD700;
+    color: var(--sc-gold);
     margin-bottom: 6px;
 }
 
@@ -59,7 +59,7 @@
 }
 
 .info-ability-desc {
-    color: #AAA;
+    color: var(--sc-text-muted);
     font-size: 12px;
     margin-top: 2px;
 }
@@ -73,7 +73,7 @@
 }
 
 .info-status-frozen {
-    color: #87CEEB;
+    color: var(--sc-sky);
 }
 
 .info-status-burning {
@@ -81,7 +81,7 @@
 }
 
 .info-status-shocked {
-    color: #FFD700;
+    color: var(--sc-gold);
 }
 
 .info-divider {

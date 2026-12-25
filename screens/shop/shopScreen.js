@@ -15,18 +15,11 @@ class ShopScreen extends BaseScreen {
 
     async setupContent() {
         try {
-            if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-                await window.templateLoader.loadCSS('screens/shared/screenCommon.css', 'screens-shared-screenCommon-css');
+            if (window.templateLoader && typeof window.templateLoader.loadCSSList === 'function') {
+                await window.templateLoader.loadCSSList(['screens/shared/screenCommon.css']);
             }
         } catch (error) {
             console.warn('Failed to load shared CSS:', error);
-        }
-        try {
-            if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-                await window.templateLoader.loadCSS('screens/shop/shopScreen.css', 'screens-shop-shopScreen-css');
-            }
-        } catch (error) {
-            console.warn('Failed to load shop CSS:', error);
         }
         var html = await window.templateLoader.loadScreenTemplate('screens/shop', 'shopScreen');
         this.element.innerHTML = html;
@@ -129,22 +122,38 @@ class ShopScreen extends BaseScreen {
     _showBuyParchmentsPlaceholder() {
         var overlay = document.createElement('div');
         overlay.className = 'shop-placeholder-overlay';
-        overlay.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1000;';
 
         var panel = document.createElement('div');
-        panel.style.cssText = 'background:linear-gradient(135deg,#1a1a3e,#2a1a4e);border:1px solid #6a3aaa;border-radius:12px;padding:30px;text-align:center;max-width:360px;';
+        panel.className = 'shop-placeholder-panel';
 
-        panel.innerHTML = '<div style="font-size:48px;margin-bottom:16px;">📜</div>' +
-            '<h2 style="color:#ffd700;margin:0 0 10px 0;">Achat de Parchemins</h2>' +
-            '<p style="color:#aaa;margin:0 0 20px 0;font-size:13px;">' +
-            'Le paiement en argent reel sera disponible prochainement.<br><br>' +
-            'En attendant, gagnez des Parchemins en completant vos quetes quotidiennes !</p>' +
-            '<button id="placeholder-close" style="background:linear-gradient(145deg,#6a3aaa,#5a2a9a);border:1px solid #8a5acc;color:#fff;padding:10px 28px;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;">Fermer</button>';
+        var icon = document.createElement('div');
+        icon.className = 'shop-placeholder-icon';
+        icon.textContent = '📜';
 
+        var title = document.createElement('h2');
+        title.className = 'shop-placeholder-title';
+        title.textContent = 'Achat de Parchemins';
+
+        var text = document.createElement('p');
+        text.className = 'shop-placeholder-text';
+        text.appendChild(document.createTextNode('Le paiement en argent reel sera disponible prochainement.'));
+        text.appendChild(document.createElement('br'));
+        text.appendChild(document.createElement('br'));
+        text.appendChild(document.createTextNode('En attendant, gagnez des Parchemins en completant vos quetes quotidiennes !'));
+
+        var closeBtn = document.createElement('button');
+        closeBtn.id = 'placeholder-close';
+        closeBtn.className = 'shop-placeholder-close';
+        closeBtn.type = 'button';
+        closeBtn.textContent = 'Fermer';
+
+        panel.appendChild(icon);
+        panel.appendChild(title);
+        panel.appendChild(text);
+        panel.appendChild(closeBtn);
         overlay.appendChild(panel);
         document.body.appendChild(overlay);
 
-        var closeBtn = panel.querySelector('#placeholder-close');
         closeBtn.addEventListener('click', function() {
             document.body.removeChild(overlay);
         });

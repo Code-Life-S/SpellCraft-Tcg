@@ -14,8 +14,8 @@
 }
 
 .mulligan-panel {
-    background: linear-gradient(145deg, #1a1a2e, #16213e);
-    border: 3px solid #FFD700;
+    background: linear-gradient(145deg, var(--sc-bg-deep), var(--sc-bg-mid));
+    border: 3px solid var(--sc-gold);
     border-radius: 20px;
     padding: 30px;
     text-align: center;
@@ -45,16 +45,16 @@
 
 .mulligan-title {
     font-size: 1.4em;
-    color: #FFD700;
+    color: var(--sc-gold);
     margin: 0;
     text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
 }
 
 .mulligan-confirm-btn {
     padding: 14px 40px;
-    background: linear-gradient(145deg, #32CD32, #228B22);
+    background: linear-gradient(145deg, var(--sc-success), #228B22);
     color: white;
-    border: 3px solid #32CD32;
+    border: 3px solid var(--sc-success);
     border-radius: 12px;
     font-size: 1.2em;
     font-weight: bold;

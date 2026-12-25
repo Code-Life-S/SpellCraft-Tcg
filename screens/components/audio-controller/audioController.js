@@ -3,33 +3,39 @@ class AudioController {
         this.soundManager = soundManager;
     }
 
-    init() {
-        var soundEnabled = localStorage.getItem('soundEnabled');
-        var musicEnabled = localStorage.getItem('musicEnabled');
-        if (soundEnabled !== null && this.soundManager) {
-            var enabled = soundEnabled === 'true';
-            if (this.soundManager.enabled !== enabled) {
-                this.soundManager.toggle();
-            }
+    static applySavedPreferences(soundManager) {
+        if (!soundManager) return;
+        const saved = StateManager.getItem(StateManager.KEYS.SOUND_ENABLED);
+        if (saved === null) return;
+        const enabled = saved === 'true';
+        if (soundManager.enabled !== enabled) {
+            soundManager.toggle();
         }
+    }
+
+    init() {
+        AudioController.applySavedPreferences(this.soundManager);
     }
 
     toggleSound() {
         if (this.soundManager) {
             this.soundManager.toggle();
-            localStorage.setItem('soundEnabled', this.soundManager.enabled);
+            StateManager.setBoolean(StateManager.KEYS.SOUND_ENABLED, this.soundManager.enabled);
             this.soundManager.play('button_click');
         }
     }
 
+    static isMusicEnabled() {
+        return StateManager.getBoolean(StateManager.KEYS.MUSIC_ENABLED, true);
+    }
+
     toggleMusic() {
-        var musicEnabled = localStorage.getItem('musicEnabled') !== 'false';
-        if (musicEnabled) {
+        if (AudioController.isMusicEnabled()) {
             this.soundManager?.stopBackgroundMusic();
-            localStorage.setItem('musicEnabled', false);
+            StateManager.setBoolean(StateManager.KEYS.MUSIC_ENABLED, false);
         } else {
             this.soundManager?.playBackgroundMusic();
-            localStorage.setItem('musicEnabled', true);
+            StateManager.setBoolean(StateManager.KEYS.MUSIC_ENABLED, true);
         }
         this.soundManager?.play('button_click');
     }
@@ -37,7 +43,7 @@ class AudioController {
     updateButtons(headerComp) {
         if (this.soundManager && headerComp) {
             var soundEnabled = this.soundManager.enabled;
-            var musicEnabled = localStorage.getItem('musicEnabled') !== 'false';
+            var musicEnabled = AudioController.isMusicEnabled();
             var isPlaying = this.soundManager.backgroundMusicPlaying;
             headerComp.updateAudio(soundEnabled, musicEnabled, isPlaying);
         }

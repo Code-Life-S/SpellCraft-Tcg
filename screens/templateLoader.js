@@ -28,7 +28,7 @@ class TemplateLoader {
             // Load HTML and CSS in parallel
             const [htmlContent] = await Promise.all([
                 this.loadHTML(`${screenPath}/${screenName}.html`),
-                this.loadCSS(`${screenPath}/${screenName}.css`, screenName)
+                this.loadCSS(`${screenPath}/${screenName}.css`)
             ]);
 
             // Cache the template
@@ -64,13 +64,22 @@ class TemplateLoader {
     }
 
     /**
+     * Build a stable stylesheet element id from its path
+     * @param {string} cssPath - Path to CSS file
+     * @returns {string}
+     */
+    getCSSId(cssPath) {
+        return `${cssPath.replace(/[\/\.]/g, '-')}-styles`;
+    }
+
+    /**
      * Load and inject CSS stylesheet
      * @param {string} cssPath - Path to CSS file
-     * @param {string} screenName - Screen name for ID
+     * @param {string} [screenName] - Optional legacy ID prefix
      * @returns {Promise<void>}
      */
     async loadCSS(cssPath, screenName) {
-        const cssId = `${screenName}-styles`;
+        const cssId = screenName ? `${screenName}-styles` : this.getCSSId(cssPath);
         
         try {
             // Check if already loaded
@@ -107,6 +116,21 @@ class TemplateLoader {
         } catch (error) {
             console.error(`❌ Failed to load CSS from ${cssPath}:`, error);
             throw error;
+        }
+    }
+
+    /**
+     * Load a list of stylesheets in order (shared before screen-specific)
+     * @param {string[]} cssPaths - CSS paths to load
+     * @returns {Promise<void>}
+     */
+    async loadCSSList(cssPaths) {
+        for (const cssPath of cssPaths) {
+            try {
+                await this.loadCSS(cssPath);
+            } catch (error) {
+                console.warn(`Failed to load CSS from ${cssPath}:`, error);
+            }
         }
     }
 

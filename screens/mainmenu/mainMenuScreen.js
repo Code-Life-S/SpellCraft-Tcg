@@ -12,12 +12,8 @@ class MainMenuScreen extends BaseScreen {
 
     async setupContent() {
         try {
-            if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-                try {
-                    await window.templateLoader.loadCSS('screens/shared/screenCommon.css', 'screens-shared-screenCommon-css');
-                } catch (error) {
-                    console.warn('Failed to load shared CSS:', error);
-                }
+            if (window.templateLoader && typeof window.templateLoader.loadCSSList === 'function') {
+                await window.templateLoader.loadCSSList(['screens/shared/screenCommon.css']);
             }
             // Load HTML template from external file
             const html = await window.templateLoader.loadScreenTemplate('screens/mainmenu', 'mainMenuScreen');
@@ -166,12 +162,7 @@ class MainMenuScreen extends BaseScreen {
     initializeSoundManager() {
         if (window.SoundManager) {
             // Use global sound manager instance to prevent multiple background music
-            if (window.globalSoundManager) {
-                this.soundManager = window.globalSoundManager;
-            } else {
-                this.soundManager = new SoundManager();
-                this.soundManager.setAsGlobalInstance();
-            }
+            this.soundManager = SoundManager.getOrCreateGlobalInstance();
             
             // Load and apply saved audio preferences
             this.initializeAudioPreferences();
@@ -181,26 +172,14 @@ class MainMenuScreen extends BaseScreen {
     }
 
     initializeAudioPreferences() {
-        // Load saved audio preferences
-        const soundEnabled = localStorage.getItem('soundEnabled');
-        const musicEnabled = localStorage.getItem('musicEnabled');
-        
-        // Apply sound preference
-        if (soundEnabled !== null && this.soundManager) {
-            const enabled = soundEnabled === 'true';
-            // Set sound manager state to match saved preference
-            if (this.soundManager.enabled !== enabled) {
-                this.soundManager.toggle();
-            }
+        if (this.soundManager && window.AudioController) {
+            AudioController.applySavedPreferences(this.soundManager);
         }
-        
-        // Music preference will be applied when startBackgroundMusic is called
     }
 
     startBackgroundMusic() {
         if (this.soundManager && !this.backgroundMusicStarted) {
-            const musicEnabled = localStorage.getItem('musicEnabled');
-            const shouldPlayMusic = musicEnabled === null || musicEnabled === 'true';
+            const shouldPlayMusic = StateManager.getBoolean(StateManager.KEYS.MUSIC_ENABLED, true);
             
             if (shouldPlayMusic) {
                 this.soundManager.playBackgroundMusic();
@@ -221,7 +200,7 @@ class MainMenuScreen extends BaseScreen {
             soundBtn.classList.toggle('disabled', !soundEnabled);
 
             // Update music button
-            const musicEnabled = localStorage.getItem('musicEnabled') !== 'false';
+            const musicEnabled = StateManager.getBoolean(StateManager.KEYS.MUSIC_ENABLED, true);
             const isPlaying = this.soundManager.backgroundMusicPlaying;
             musicBtn.textContent = (musicEnabled && isPlaying) ? '🎶' : '🎵';
             musicBtn.classList.toggle('disabled', !musicEnabled);
@@ -232,8 +211,8 @@ class MainMenuScreen extends BaseScreen {
         var btn = this.element.querySelector('#daily-quests');
         if (!btn) return;
 
-        var iconEl = btn.querySelector('.btn-icon');
-        var descEl = btn.querySelector('.btn-description');
+        var iconEl = btn.querySelector('.sc-btn-icon');
+        var descEl = btn.querySelector('.sc-btn-description');
         if (!iconEl || !descEl) return;
 
         if (!window.QuestManager) return;
@@ -253,21 +232,19 @@ class MainMenuScreen extends BaseScreen {
     createBackgroundEffects() {
         // Add some dynamic particle effects
         const particlesContainer = this.element.querySelector('.floating-particles');
+        const colors = ['#FFD700', '#87CEEB', '#FF69B4', '#98FB98'];
         
         // Create additional floating elements
         for (let i = 0; i < 10; i++) {
             const particle = document.createElement('div');
-            particle.style.cssText = `
-                position: absolute;
-                width: ${2 + Math.random() * 4}px;
-                height: ${2 + Math.random() * 4}px;
-                background: ${['#FFD700', '#87CEEB', '#FF69B4', '#98FB98'][Math.floor(Math.random() * 4)]};
-                border-radius: 50%;
-                left: ${Math.random() * 100}%;
-                top: ${Math.random() * 100}%;
-                animation: float ${10 + Math.random() * 20}s linear infinite;
-                opacity: ${0.3 + Math.random() * 0.4};
-            `;
+            particle.className = 'floating-particle';
+            const size = (2 + Math.random() * 4) + 'px';
+            particle.style.setProperty('--particle-size', size);
+            particle.style.setProperty('--particle-color', colors[Math.floor(Math.random() * colors.length)]);
+            particle.style.setProperty('--particle-left', (Math.random() * 100) + '%');
+            particle.style.setProperty('--particle-top', (Math.random() * 100) + '%');
+            particle.style.setProperty('--particle-duration', (10 + Math.random() * 20) + 's');
+            particle.style.setProperty('--particle-opacity', (0.3 + Math.random() * 0.4).toString());
             particlesContainer.appendChild(particle);
         }
     }
@@ -523,7 +500,7 @@ class MainMenuScreen extends BaseScreen {
             button.classList.toggle('disabled', !enabled);
             
             // Save preference to localStorage
-            localStorage.setItem('soundEnabled', enabled.toString());
+            StateManager.setBoolean(StateManager.KEYS.SOUND_ENABLED, enabled);
             this.playButtonSound();
         }
     }
@@ -539,7 +516,7 @@ class MainMenuScreen extends BaseScreen {
             button.textContent = '🎵';
             button.classList.add('disabled');
             // Save preference to localStorage
-            localStorage.setItem('musicEnabled', 'false');
+            StateManager.setBoolean(StateManager.KEYS.MUSIC_ENABLED, false);
         } else {
             if (this.soundManager) {
                 this.soundManager.playBackgroundMusic();
@@ -547,7 +524,7 @@ class MainMenuScreen extends BaseScreen {
             button.textContent = '🎶';
             button.classList.remove('disabled');
             // Save preference to localStorage
-            localStorage.setItem('musicEnabled', 'true');
+            StateManager.setBoolean(StateManager.KEYS.MUSIC_ENABLED, true);
         }
         
         this.playButtonSound();

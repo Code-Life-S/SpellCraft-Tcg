@@ -59,7 +59,7 @@ If a few lines or code are in more than one place, we then should create a compo
 │   │   ├── deckListScreen.html
 │   │   └── deckListScreen.css
 │   │
-│   ├── classSelectScreen.js      # Class selection screen
+│   ├── classselect/classSelectScreen.js # Class selection screen
 │   │
 │   ├── /components/              # Reusable UI components
 │   │   ├── /visual-effects/

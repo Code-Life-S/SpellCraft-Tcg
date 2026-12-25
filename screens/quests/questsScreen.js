@@ -5,19 +5,11 @@ class QuestsScreen extends BaseScreen {
     }
 
     async setupContent() {
-        var cssFiles = [
-            'screens/shared/screenCommon.css',
-            'screens/quests/questsScreen.css',
-            'screens/components/quest-toast/questToast.css'
-        ];
-        for (var i = 0; i < cssFiles.length; i++) {
-            try {
-                if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-                    await window.templateLoader.loadCSS(cssFiles[i], cssFiles[i].replace(/[\/\.]/g, '-'));
-                }
-            } catch (error) {
-                console.warn('Failed to load quest CSS:', error);
-            }
+        if (window.templateLoader && typeof window.templateLoader.loadCSSList === 'function') {
+            await window.templateLoader.loadCSSList([
+                'screens/shared/screenCommon.css',
+                'screens/components/quest-toast/questToast.css'
+            ]);
         }
         var html = await window.templateLoader.loadScreenTemplate('screens/quests', 'questsScreen');
         this.element.innerHTML = html;

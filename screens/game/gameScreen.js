@@ -136,12 +136,7 @@ class GameScreen extends GameplayScreenBase {
 
         // Initialize sound manager - use global instance if available
         if (window.SoundManager) {
-            if (window.globalSoundManager) {
-                this.soundManager = window.globalSoundManager;
-            } else {
-                this.soundManager = new SoundManager();
-                this.soundManager.setAsGlobalInstance();
-            }
+            this.soundManager = SoundManager.getOrCreateGlobalInstance();
         } else {
             console.warn('SoundManager not available');
         }
@@ -631,16 +626,16 @@ class GameScreen extends GameplayScreenBase {
     }
 
     saveGameStats() {
-        // Save current game stats to localStorage
-        const currentBest = parseInt(localStorage.getItem('bestWave') || '0');
+        // Save current game stats through StateManager
+        const currentBest = StateManager.getNumber(StateManager.KEYS.BEST_WAVE, 0);
         if (this.currentWave > currentBest) {
-            localStorage.setItem('bestWave', this.currentWave.toString());
+            StateManager.setNumber(StateManager.KEYS.BEST_WAVE, this.currentWave);
         }
         
         // Save total spells cast (include spells from the current/last turn)
         var totalSpells = this._totalSpellsCast + (this._spellsCastThisTurn || 0);
-        var currentSpellsCast = parseInt(localStorage.getItem('spellsCast') || '0');
-        localStorage.setItem('spellsCast', (currentSpellsCast + totalSpells).toString());
+        var currentSpellsCast = StateManager.getNumber(StateManager.KEYS.SPELLS_CAST, 0);
+        StateManager.setNumber(StateManager.KEYS.SPELLS_CAST, currentSpellsCast + totalSpells);
     }
 
     saveAdventureState() {
@@ -692,9 +687,8 @@ class GameScreen extends GameplayScreenBase {
             
             this.backgroundMusicStarted = true;
             
-            // Check if music is enabled in localStorage before auto-starting
-            const musicEnabled = localStorage.getItem('musicEnabled');
-            const shouldPlayMusic = musicEnabled === null || musicEnabled === 'true';
+            // Check if music is enabled before auto-starting
+            const shouldPlayMusic = StateManager.getBoolean(StateManager.KEYS.MUSIC_ENABLED, true);
             
             if (shouldPlayMusic) {
                 setTimeout(() => {

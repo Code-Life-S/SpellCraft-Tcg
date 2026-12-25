@@ -15,22 +15,17 @@ class ClassSelectScreen extends BaseScreen {
 
     async setupContent() {
         try {
-            if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-                await window.templateLoader.loadCSS('screens/shared/screenCommon.css', 'screens-shared-screenCommon-css');
+            if (window.templateLoader && typeof window.templateLoader.loadCSSList === 'function') {
+                await window.templateLoader.loadCSSList(['screens/shared/screenCommon.css']);
             }
         } catch (error) {
             console.warn('Failed to load shared CSS:', error);
         }
-        const html = await window.templateLoader.loadScreenTemplate('screens', 'classSelectScreen');
+        const html = await window.templateLoader.loadScreenTemplate('screens/classselect', 'classSelectScreen');
         this.element.innerHTML = html;
 
         if (window.SoundManager) {
-            if (window.globalSoundManager) {
-                this.soundManager = window.globalSoundManager;
-            } else {
-                this.soundManager = new SoundManager();
-                this.soundManager.setAsGlobalInstance();
-            }
+            this.soundManager = SoundManager.getOrCreateGlobalInstance();
         }
     }
 
@@ -94,8 +89,16 @@ class ClassSelectScreen extends BaseScreen {
                 lockReason.textContent = option.lockedReason;
                 card.appendChild(lockReason);
             } else {
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
                 card.addEventListener('click', function() {
                     _this.selectClass(cls.id);
+                });
+                card.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        _this.selectClass(cls.id);
+                    }
                 });
             }
 

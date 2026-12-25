@@ -22,7 +22,7 @@
 }
 
 .mulligan-card {
-    border: 3px solid #32CD32;
+    border: 3px solid var(--sc-success);
     box-shadow: 0 8px 16px rgba(0,0,0,0.3), 0 0 15px rgba(50, 205, 50, 0.4);
 }
 
@@ -63,7 +63,7 @@
 /* Selected state (player hand) */
 .card.selected {
     transform: translateY(-15px);
-    border-color: #FFD700;
+    border-color: var(--sc-gold);
     box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
 }
 
@@ -98,7 +98,7 @@
 
 /* Mulligan selected state */
 .mulligan-card.mulligan-selected {
-    border-color: #DC143C;
+    border-color: var(--sc-danger);
     box-shadow: 0 8px 16px rgba(0,0,0,0.3), 0 0 15px rgba(220, 20, 60, 0.4);
 }
 
@@ -122,7 +122,7 @@
     font-weight: bold;
     font-size: 18px;
     color: white;
-    border: 3px solid #FFD700;
+    border: 3px solid var(--sc-gold);
     z-index: 2;
 }
 
@@ -140,10 +140,10 @@
 }
 
 /* Class-specific card art backgrounds */
-.card-class-pyromancer .card-art { background: linear-gradient(135deg, #ff6b35, #ffd700); }
+.card-class-pyromancer .card-art { background: linear-gradient(135deg, #ff6b35, var(--sc-gold)); }
 .card-class-cryomancer .card-art { background: linear-gradient(135deg, #4fc3f7, #b3e5fc); }
 .card-class-necromancer .card-art { background: linear-gradient(135deg, #7b1fa2, #ce93d8); }
-.card-class-electromancer .card-art { background: linear-gradient(135deg, #ffd700, #ffaa00); }
+.card-class-electromancer .card-art { background: linear-gradient(135deg, var(--sc-gold), #ffaa00); }
 .card-class-archimage .card-art { background: linear-gradient(135deg, #00bcd4, #7c4dff); }
 .card-class-ombrelumiere .card-art { background: linear-gradient(135deg, #1a1a1a, #e0e0e0); }
 

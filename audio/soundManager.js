@@ -481,6 +481,16 @@ class SoundManager {
         }
     }
 
+    // Create or reuse the single shared SoundManager instance
+    static getOrCreateGlobalInstance() {
+        if (window.globalSoundManager) {
+            return window.globalSoundManager;
+        }
+        const instance = new SoundManager();
+        instance.setAsGlobalInstance();
+        return instance;
+    }
+
     // Set this instance as the global sound manager
     setAsGlobalInstance() {
         // Stop any existing background music

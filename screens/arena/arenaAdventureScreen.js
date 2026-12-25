@@ -109,12 +109,6 @@ class ArenaAdventureScreen extends GameplayScreenBase {
 
         await this.initializeManagers();
 
-        // Force .hero-stats to display flex (prevent CSS override issues)
-        const heroStats = this.element.querySelector('.hero-stats');
-        if (heroStats) {
-            heroStats.style.cssText = 'display:flex!important;gap:15px!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;';
-        }
-
         // Set up deck tracker data sources
         this.deckTracker.setDataSources(
             () => ({ remainingCards: this.arenaDeck.length }),
@@ -157,12 +151,7 @@ class ArenaAdventureScreen extends GameplayScreenBase {
             await this.cardManager.loadCards();
         }
         if (window.SoundManager) {
-            if (window.globalSoundManager) {
-                this.soundManager = window.globalSoundManager;
-            } else {
-                this.soundManager = new SoundManager();
-                this.soundManager.setAsGlobalInstance();
-            }
+            this.soundManager = SoundManager.getOrCreateGlobalInstance();
         }
     }
 

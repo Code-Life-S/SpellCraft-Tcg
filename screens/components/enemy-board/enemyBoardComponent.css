@@ -30,7 +30,7 @@
 
 .enemy-name {
     font-size: 14px;
-    color: #FFD700;
+    color: var(--sc-gold);
     text-align: center;
     font-weight: bold;
     text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
@@ -52,7 +52,7 @@
 }
 
 .enemy-attack {
-    background: radial-gradient(circle, #FF4500, #DC143C);
+    background: radial-gradient(circle, #FF4500, var(--sc-danger));
     width: 30px;
     height: 30px;
     border-radius: 50%;
@@ -62,12 +62,12 @@
     font-weight: bold;
     font-size: 14px;
     color: white;
-    border: 3px solid #FFD700;
+    border: 3px solid var(--sc-gold);
     box-shadow: 0 3px 6px rgba(0,0,0,0.4);
 }
 
 .enemy-health {
-    background: radial-gradient(circle, #32CD32, #228B22);
+    background: radial-gradient(circle, var(--sc-success), #228B22);
     width: 30px;
     height: 30px;
     border-radius: 50%;
@@ -77,7 +77,7 @@
     font-weight: bold;
     font-size: 14px;
     color: white;
-    border: 3px solid #FFD700;
+    border: 3px solid var(--sc-gold);
     box-shadow: 0 3px 6px rgba(0,0,0,0.4);
 }
 
@@ -128,7 +128,7 @@
 
 .enemy.targetable:hover {
     transform: scale(1.15) !important;
-    border: 4px solid #FFD700 !important;
+    border: 4px solid var(--sc-gold) !important;
     box-shadow: 0 0 25px rgba(255, 215, 0, 1), 0 0 50px rgba(255, 215, 0, 0.5) !important;
     animation: targetableHover 0.8s ease-in-out infinite !important;
     z-index: 100 !important;
@@ -160,7 +160,7 @@
 
 @keyframes targetSelected {
     0%   { transform: scale(1); }
-    50%  { transform: scale(1.2); border-color: #FFD700; box-shadow: 0 0 30px rgba(255, 215, 0, 1), 0 0 60px rgba(255, 215, 0, 0.6); }
+    50%  { transform: scale(1.2); border-color: var(--sc-gold); box-shadow: 0 0 30px rgba(255, 215, 0, 1), 0 0 60px rgba(255, 215, 0, 0.6); }
     100% { transform: scale(1); }
 }
 
@@ -256,7 +256,7 @@
     border-radius: 15px;
     font-size: 18px;
     font-weight: bold;
-    border: 3px solid #FFD700;
+    border: 3px solid var(--sc-gold);
     box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     z-index: 10000;
     animation: instructionPulse 1.5s ease-in-out infinite;
@@ -277,7 +277,7 @@
 .enemy-boss {
     width: 190px !important;
     height: 270px !important;
-    border-color: #FFD700 !important;
+    border-color: var(--sc-gold) !important;
     border-width: 4px !important;
     box-shadow: 0 0 40px rgba(255, 215, 0, 0.5), inset 0 0 20px rgba(255, 215, 0, 0.1) !important;
     background: linear-gradient(145deg, #4a2a0a, #6b3a1a) !important;
@@ -297,7 +297,7 @@
     position: absolute;
     top: -8px;
     right: -8px;
-    background: linear-gradient(145deg, #FFD700, #FFA500);
+    background: linear-gradient(145deg, var(--sc-gold), var(--sc-warning));
     color: #4a2a0a;
     font-size: 10px;
     font-weight: bold;
@@ -311,13 +311,13 @@
 }
 
 .enemy-boss .enemy-health {
-    background: radial-gradient(circle, #FFD700, #B8860B) !important;
+    background: radial-gradient(circle, var(--sc-gold), #B8860B) !important;
     border-color: #FF4500 !important;
 }
 
 .enemy-boss .enemy-attack {
     background: radial-gradient(circle, #FF4500, #8B0000) !important;
-    border-color: #FFD700 !important;
+    border-color: var(--sc-gold) !important;
 }
 
 /* Status Overlays */
@@ -395,7 +395,7 @@
 .enemy.status-burning {
     border-color: #FF4500 !important;
     box-shadow: 0 0 20px rgba(255, 69, 0, 0.6), inset 0 0 15px rgba(255, 69, 0, 0.2);
-    background: linear-gradient(145deg, #8B1A1A, #DC143C, #FF4500, #DC143C);
+    background: linear-gradient(145deg, #8B1A1A, var(--sc-danger), #FF4500, var(--sc-danger));
     background-size: 300% 300%;
     animation: burningBgShift 2s ease-in-out infinite;
 }

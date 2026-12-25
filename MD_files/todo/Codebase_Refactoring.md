@@ -70,3 +70,45 @@ Goal: one source of truth for game card display (CSS and JS class names) across 
 - [x] Shared visual shells: added `screens/shared/screenCommon.css` with `.screen-shell`, `.screen-shell-dark`, `.screen-shell-blue`, `.screen-shell-header`, `.screen-shell-title`, `.screen-shell-stats`, and `.back-button`. Applied to achievements, quests, shop, arena builder, and arena adventure; removed duplicated CSS. Loaded via `templateLoader.loadCSS()` before screen-specific CSS.
 - [x] Shared button variants: added `.sc-btn` base with `.sc-btn-dark`, `.sc-btn-primary`, `.sc-btn-danger`, `.sc-btn-cancel`, and `:disabled` state in `screenCommon.css` (`.sc-btn` prefix avoids collision with existing game UI `.ui-btn`). Applied to main menu buttons/audio buttons, main menu dialogs, class select footer, and arena builder buttons; removed duplicated rules.
 - [x] Verification: `node --check` passes for all changed JS. Headless Chrome/CDP Phase 3 check: 30/30 assertions passed, 0 runtime/console errors (screenshots and `report_p3.json` in `C:\Users\graph\AppData\Local\Temp\opencode\spellcraft_test\`).
+
+---
+
+## Post-Phase 3 Audit Remediation
+
+Scope validated by user: implement P1, then P2, then P3. Task tracking can be resumed from here.
+
+### P1 - Correctness and Global CSS Leaks (DONE 2026-12-25)
+- [x] Error screen: `app.js showErrorMessage()` now loads `screens/loading/errorScreen.css` via templateLoader, `errorScreen.html` exposes `#app-error-message`, and fallback DOM uses error CSS classes (no inline styles).
+- [x] Removed duplicate global `.hidden` rule from `screens/arena/arenaBuilderScreen.css`; `style.css` remains the single source.
+- [x] Scoped duplicated generic selectors to their screen roots: arena builder and deck list header/title rules, deck builder and main menu `.stat-label`/`.stat-value`, arena builder and deck builder `.mana-*`/`.section-title`/`.mana-curve-section`, deck builder `.deck-info` and `gameCommon` `.deck-info` (`game-screen`/`arena-adventure`), arena adventure `.deck-card-item:hover`/`.deck-empty-message`, achievements detail `.progress-text`.
+- [x] Removed dead rules: `.empty-deck-message` and `.deck-card-item` from `deckBuilderScreen.css`; fixed deck list empty message (`hidden` class toggling, no inline style).
+- [x] Removed inline `!important` `.hero-stats` hack from `arenaAdventureScreen.js` and forced override from `gameScreen.css`; shared `.hero-stats` rule now applies.
+- [x] Verification: `node --check` passes; headless Chrome/CDP P1/P2a test 30/30 assertions, 0 runtime/console errors (`report_p1.json` in temp test folder).
+
+### P2 - Duplication and Maintainability (DONE 2026-12-25)
+#### P2a - Shared CSS loading, dedupe and button subparts (DONE 2026-12-25)
+- [x] `TemplateLoader.getCSSId(cssPath)` + `loadCSSList(cssPaths)` added. All repeated CSS-loading loops replaced (`app.js`, `screenManager.js`, main menu, class select, shop, achievements, quests, deck builder, deck list, arena builder, gameplay base). Path-based style ids are now consistent; legacy ids like `deck-list-screen-css` and `screens-shared-screenCommon-css` removed.
+- [x] Deduplicated keyframes: `screenShake`, `spin`, `fadeIn` now live only in `style.css`.
+- [x] Removed duplicate `.damage-number`/`.healing-number`/`.shield-number` and unused damage/healing keyframes from `style.css`; visual effects CSS is the single source.
+- [x] Shared button subparts added to `screenCommon.css` as `.sc-btn-icon`, `.sc-btn-text`, `.sc-btn-description`; removed generic `.btn-*` rules from `mainMenuScreen.css`; updated HTML, JS selectors and screen overrides (shop, arena builder, main menu).
+
+#### P2b - Shared runtime helpers and inline-style cleanup (DONE 2026-12-25)
+- [x] Extracted SoundManager bootstrap to `SoundManager.getOrCreateGlobalInstance()` and audio preference application to `AudioController.applySavedPreferences()`; updated main menu, game, arena adventure, and class select.
+- [x] Centralized storage access through `StateManager` (`KEYS`, `getItem`/`setItem`/`removeItem`, `getBoolean`/`setBoolean`, `getNumber`/`setNumber`) for `bestWave`, `spellsCast`, `soundEnabled`, `musicEnabled`, `historyVisible`, `deckVisible`.
+- [x] Replaced inline styles with CSS classes/custom properties: main menu floating particles (`.floating-particle` + CSS variables), shop parchment placeholder modal (`.shop-placeholder-*`), deck builder error message (`.deck-builder .error-message`).
+- [x] Verification: `node --check` passes; headless Chrome/CDP test 40/40 assertions, 0 runtime/console errors.
+
+#### P2c - Screen folder normalization (DONE 2026-12-25)
+- [x] Moved root screen JS files beside their assets: `screens/mainMenuScreen.js` -> `screens/mainmenu/`, `screens/deckBuilderScreen.js` -> `screens/deckbuilder/`, `screens/gameScreen.js` -> `screens/game/`.
+- [x] Created `screens/classselect/` and moved `classSelectScreen.{js,html,css}` there; updated `loadScreenTemplate('screens/classselect', 'classSelectScreen')`.
+- [x] Updated `index.html` script paths accordingly.
+- [x] Verification: `node --check` passes for moved files; headless Chrome/CDP test 41/41 assertions including class-select load, 0 runtime/console errors.
+
+### P3 - Cleanup and Optional Polish (DONE 2026-12-25)
+- [x] Removed leftover test files: `animation_test_playground.html` and untracked `tmp_rovodev_test_deck_loading.html`.
+- [x] Cleaned lost-encoding artifacts: removed literal `??` prefix from templateLoader `loadCSSList` warning; verified no literal `??` tokens remain in JS/HTML/CSS.
+- [x] Added CSS palette variables in `style.css` (`--sc-gold`, `--sc-sky`, `--sc-danger`, `--sc-success`, `--sc-warning`, `--sc-bg-deep`, `--sc-bg-mid`, `--sc-bg-navy`, `--sc-text-muted`, `--sc-text-soft`) and replaced repeated hex colors across screen CSS.
+- [x] Dead code/CSS cleanup: removed unused `ScreenManager.setupGlobalStyles()`; fixed dead deck builder hover selectors to actual `save-deck-btn`, `delete-deck-btn`, `new-deck-btn` classes.
+- [x] Accessibility pass: added global `:focus-visible` outline; deck list items, class cards, arena builder choice cards, and deck builder cards expose `role="button"`, `tabindex="0"`, and Enter/Space activation.
+- [x] Verification: `node --check` passes for all modified JS; headless Chrome/CDP test 44/44 assertions, 0 runtime/console errors.
+- [ ] Optional (deferred): split large gameplay files (`gameScreen.js`, `arenaAdventureScreen.js`, `gameplayBase.js`); current behavior is verified and the split can be scheduled as a separate task.

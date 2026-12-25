@@ -22,23 +22,12 @@
 .hero-name {
     font-size: 16px;
     font-weight: bold;
-    color: #FFD700;
+    color: var(--sc-gold);
 }
 
 @keyframes instructionSlideIn {
     from { transform: translateX(100%); opacity: 0; }
     to { transform: translateX(0); opacity: 1; }
-}
-
-/* FORCE hero-stats to display as flex - high specificity override */
-.game-screen .hero-stats,
-.screen.game-screen .hero-stats,
-div.hero-stats {
-    display: flex !important;
-    gap: 15px !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-direction: row !important;
 }
 
 /* History time stamp */

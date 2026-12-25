@@ -19,31 +19,16 @@ class ArenaBuilderScreen extends BaseScreen {
 
     async setupContent() {
         try {
-            // Load shared shell and button styles first
-            if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-                try {
-                    await window.templateLoader.loadCSS('screens/shared/screenCommon.css', 'screens-shared-screenCommon-css');
-                } catch (error) {
-                    console.warn('Failed to load shared CSS:', error);
-                }
+            // Load shared shell, button and component styles before screen-specific CSS
+            if (window.templateLoader && typeof window.templateLoader.loadCSSList === 'function') {
+                await window.templateLoader.loadCSSList([
+                    'screens/shared/screenCommon.css',
+                    'screens/components/spell-card/spellCardComponent.css'
+                ]);
             }
             // Load HTML template from external file
             const html = await window.templateLoader.loadScreenTemplate('screens/arena', 'arenaBuilderScreen');
             this.element.innerHTML = html;
-
-            // Load shared component CSS
-            const componentCSS = [
-                'screens/components/spell-card/spellCardComponent.css'
-            ];
-            for (const cssPath of componentCSS) {
-                try {
-                    if (window.templateLoader && typeof window.templateLoader.loadCSS === 'function') {
-                        await window.templateLoader.loadCSS(cssPath, cssPath.replace(/[\/\.]/g, '-'));
-                    }
-                } catch (error) {
-                    console.warn('Failed to load component CSS:', error);
-                }
-            }
         } catch (error) {
             console.error('Failed to load arena builder template:', error);
             this.element.innerHTML = '<div class="arena-builder"><div class="arena-builder-header"><h1>Arena Builder</h1></div><div class="arena-builder-content"><p class="error-message">Failed to load arena builder. Please try again.</p></div></div>';
@@ -355,7 +340,15 @@ class ArenaBuilderScreen extends BaseScreen {
             const cardEl = SpellCardComponent.createCardElement(card, {
                 extraClasses: ['card-compact-hover']
             });
+            cardEl.setAttribute('role', 'button');
+            cardEl.setAttribute('tabindex', '0');
             cardEl.addEventListener('click', () => this.selectCard(card.id));
+            cardEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.selectCard(card.id);
+                }
+            });
             choicesElement.appendChild(cardEl);
         });
     }

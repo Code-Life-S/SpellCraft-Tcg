@@ -8,11 +8,11 @@
 }
 
 .screen-shell-dark {
-    background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #16213e 100%);
+    background: linear-gradient(135deg, #0a0a1a 0%, var(--sc-bg-deep) 50%, var(--sc-bg-mid) 100%);
 }
 
 .screen-shell-blue {
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    background: linear-gradient(135deg, var(--sc-bg-deep) 0%, var(--sc-bg-mid) 50%, var(--sc-bg-navy) 100%);
 }
 
 .screen-shell-header {
@@ -33,13 +33,13 @@
 
 .screen-shell-stats {
     font-size: 13px;
-    color: #aaa;
+    color: var(--sc-text-muted);
 }
 
 .back-button {
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid #444;
-    color: #ccc;
+    color: var(--sc-text-soft);
     padding: 6px 12px;
     border-radius: 4px;
     cursor: pointer;
@@ -72,6 +72,25 @@
     box-shadow: none;
 }
 
+.sc-btn-icon {
+    font-size: 24px;
+    min-width: 30px;
+    text-align: center;
+}
+
+.sc-btn-text {
+    font-size: 18px;
+    font-weight: bold;
+    flex: 1;
+}
+
+.sc-btn-description {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+    display: block;
+    margin-top: 2px;
+}
+
 .sc-btn-dark {
     background: linear-gradient(145deg, rgba(30, 30, 50, 0.9), rgba(50, 50, 80, 0.9));
     border-color: rgba(255, 215, 0, 0.6);
@@ -80,15 +99,15 @@
 
 .sc-btn-dark:hover:not(:disabled) {
     background: linear-gradient(145deg, rgba(50, 50, 80, 0.9), rgba(70, 70, 100, 0.9));
-    border-color: #FFD700;
+    border-color: var(--sc-gold);
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
 }
 
 .sc-btn-primary {
     background: linear-gradient(145deg, rgba(255, 215, 0, 0.2), rgba(255, 165, 0, 0.2));
-    border-color: #FFD700;
-    color: #FFD700;
+    border-color: var(--sc-gold);
+    color: var(--sc-gold);
 }
 
 .sc-btn-primary:hover:not(:disabled) {
@@ -98,8 +117,8 @@
 
 .sc-btn-danger {
     background: transparent;
-    border-color: #DC143C;
-    color: #DC143C;
+    border-color: var(--sc-danger);
+    color: var(--sc-danger);
 }
 
 .sc-btn-danger:hover:not(:disabled) {
@@ -115,6 +134,6 @@
 
 .sc-btn-cancel:hover:not(:disabled) {
     background: rgba(255, 255, 255, 0.1);
-    border-color: #ccc;
-    color: #ccc;
+    border-color: var(--sc-text-soft);
+    color: var(--sc-text-soft);
 }

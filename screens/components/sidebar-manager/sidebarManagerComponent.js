@@ -8,18 +8,16 @@ class SidebarManagerComponent {
     init() {
         var isMobile = window.innerWidth <= 768;
         this.sidebarStates = {
-            history: localStorage.getItem('historyVisible') !== null
-                ? localStorage.getItem('historyVisible') === 'true' : !isMobile,
-            deck: localStorage.getItem('deckVisible') !== null
-                ? localStorage.getItem('deckVisible') === 'true' : !isMobile
+            history: StateManager.getBoolean(StateManager.KEYS.HISTORY_VISIBLE, !isMobile),
+            deck: StateManager.getBoolean(StateManager.KEYS.DECK_VISIBLE, !isMobile)
         };
         this.updateVisibility();
     }
 
     toggle(type) {
         this.sidebarStates[type] = !this.sidebarStates[type];
-        localStorage.setItem(type === 'history' ? 'historyVisible' : 'deckVisible',
-            this.sidebarStates[type]);
+        var key = type === 'history' ? StateManager.KEYS.HISTORY_VISIBLE : StateManager.KEYS.DECK_VISIBLE;
+        StateManager.setBoolean(key, this.sidebarStates[type]);
         this.updateVisibility();
         if (navigator.vibrate) {
             navigator.vibrate(50);
@@ -59,13 +57,8 @@ class SidebarManagerComponent {
 
     handleResize() {
         var isMobile = window.innerWidth <= 768;
-        if (isMobile) {
-            if (localStorage.getItem('historyVisible') === null) this.sidebarStates.history = false;
-            if (localStorage.getItem('deckVisible') === null) this.sidebarStates.deck = false;
-        } else {
-            if (localStorage.getItem('historyVisible') === null) this.sidebarStates.history = true;
-            if (localStorage.getItem('deckVisible') === null) this.sidebarStates.deck = true;
-        }
+        if (StateManager.getItem(StateManager.KEYS.HISTORY_VISIBLE) === null) this.sidebarStates.history = !isMobile;
+        if (StateManager.getItem(StateManager.KEYS.DECK_VISIBLE) === null) this.sidebarStates.deck = !isMobile;
         this.updateVisibility();
     }
 

@@ -18,7 +18,7 @@
 
 /* Current and max mana display */
 .current-mana {
-    color: #87CEEB;
+    color: var(--sc-sky);
     font-size: 22px;
 }
 
@@ -28,11 +28,11 @@
 }
 
 /* Deck tracker additions */
-.deck-card-item:hover {
+.arena-adventure .deck-card-item:hover {
     background: rgba(255, 215, 0, 0.2);
 }
 
-.deck-empty-message {
+.arena-adventure .deck-empty-message {
     color: #FF6B6B;
     text-align: center;
     padding: 20px;

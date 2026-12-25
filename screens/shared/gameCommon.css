@@ -101,7 +101,7 @@
 /* Enemy Info Panel */
 .enemy-info-panel {
     background: rgba(15, 15, 20, 0.95);
-    border: 2px solid #FFD700;
+    border: 2px solid var(--sc-gold);
     border-radius: 10px;
     padding: 8px;
     display: flex;
@@ -148,11 +148,11 @@
     min-width: 80px;
     height: 50px;
     border-radius: 12px;
-    background: linear-gradient(45deg, #32CD32, #228B22);
+    background: linear-gradient(45deg, var(--sc-success), #228B22);
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 3px solid #FFD700;
+    border: 3px solid var(--sc-gold);
     font-weight: bold;
     font-size: 16px;
     color: #fff;
@@ -174,7 +174,7 @@
     border-radius: 12px;
     font-size: 18px;
     font-weight: bold;
-    border: 3px solid #FFD700;
+    border: 3px solid var(--sc-gold);
     text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
     box-shadow: 0 4px 8px rgba(0,0,0,0.4);
     min-width: 80px;
@@ -219,7 +219,7 @@
 /* End Turn Button */
 .end-turn-btn {
     padding: 12px 24px;
-    background: linear-gradient(45deg, #FFD700, #FFA500);
+    background: linear-gradient(45deg, var(--sc-gold), var(--sc-warning));
     border: none;
     border-radius: 20px;
     font-weight: bold;
@@ -232,7 +232,7 @@
 }
 
 .end-turn-btn:hover {
-    background: linear-gradient(45deg, #FFA500, #FF8C00);
+    background: linear-gradient(45deg, var(--sc-warning), #FF8C00);
     transform: translateY(-2px);
     box-shadow: 0 6px 12px rgba(0,0,0,0.4);
 }
@@ -246,20 +246,20 @@
 
 .end-turn-btn.no-plays-available {
     background: rgba(34, 139, 34, 0.8) !important;
-    border-color: #32CD32 !important;
+    border-color: var(--sc-success) !important;
     color: #fff !important;
     animation: greenPulse 2s infinite;
 }
 
 /* Player health color states */
 #player-health.health-critical {
-    background: linear-gradient(45deg, #DC143C, #B22222) !important;
+    background: linear-gradient(45deg, var(--sc-danger), #B22222) !important;
 }
 #player-health.health-low {
     background: linear-gradient(45deg, #FF8C00, #FF6347) !important;
 }
 #player-health.health-ok {
-    background: linear-gradient(45deg, #32CD32, #228B22) !important;
+    background: linear-gradient(45deg, var(--sc-success), #228B22) !important;
 }
 
 @keyframes greenPulse {
@@ -300,7 +300,7 @@
 /* Spell counter */
 .hero-spell-counter {
     font-size: 14px;
-    color: #87CEEB;
+    color: var(--sc-sky);
     font-weight: bold;
     padding: 4px 10px;
     background: rgba(0, 188, 212, 0.2);
@@ -319,7 +319,7 @@
 }
 
 .deck-tracker h3, .history-panel h3 {
-    color: #FFD700;
+    color: var(--sc-gold);
     font-size: 16px;
     margin-bottom: 10px;
     text-align: center;
@@ -328,7 +328,8 @@
     flex-shrink: 0;
 }
 
-.deck-info {
+.game-screen .deck-info,
+.arena-adventure .deck-info {
     margin-bottom: 15px;
     text-align: center;
     flex-shrink: 0;
@@ -345,7 +346,7 @@
 }
 
 .deck-total {
-    color: #FFD700;
+    color: var(--sc-gold);
 }
 
 .deck-cards {
@@ -391,7 +392,7 @@
 }
 
 .deck-card-count {
-    color: #FFD700;
+    color: var(--sc-gold);
     font-weight: bold;
     flex-shrink: 0;
 }
@@ -409,7 +410,7 @@
     margin-bottom: 3px;
     background: rgba(255,255,255,0.05);
     border-radius: 3px;
-    border-left: 3px solid #FFD700;
+    border-left: 3px solid var(--sc-gold);
 }
 
 .history-item.player-action {
@@ -452,16 +453,16 @@
 }
 
 .gameover-title.victory {
-    color: #FFD700;
+    color: var(--sc-gold);
 }
 
 .gameover-title.defeat {
-    color: #DC143C;
+    color: var(--sc-danger);
 }
 
 .gameover-message {
     font-size: 18px;
-    color: #ccc;
+    color: var(--sc-text-soft);
     margin-bottom: 25px;
 }
 
@@ -471,14 +472,14 @@
     gap: 8px;
     margin-bottom: 25px;
     font-size: 16px;
-    color: #aaa;
+    color: var(--sc-text-muted);
 }
 
 .gameover-btn {
     background: linear-gradient(145deg, rgba(255, 215, 0, 0.2), rgba(255, 165, 0, 0.2));
-    border: 2px solid #FFD700;
+    border: 2px solid var(--sc-gold);
     border-radius: 10px;
-    color: #FFD700;
+    color: var(--sc-gold);
     padding: 14px 30px;
     font-size: 18px;
     font-weight: bold;
@@ -505,10 +506,6 @@
 }
 
 /* Shared Animations */
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
 
 /* Responsive Design */
 @media (max-width: 1200px) {
@@ -593,7 +590,7 @@
 
 .victory-title {
     font-size: 36px;
-    color: #FFD700;
+    color: var(--sc-gold);
     text-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
     margin-bottom: 20px;
 }
@@ -618,7 +615,7 @@
 }
 
 .heal-label {
-    color: #aaa;
+    color: var(--sc-text-muted);
     font-size: 18px;
 }
 
@@ -629,7 +626,7 @@
     gap: 8px;
     font-size: 20px;
     margin-bottom: 15px;
-    color: #87CEEB;
+    color: var(--sc-sky);
 }
 
 .hp-increase-display.hidden {
@@ -642,7 +639,7 @@
 
 .upgrade-title, .upgrade-phase-title {
     font-size: 22px;
-    color: #FFD700;
+    color: var(--sc-gold);
     margin-bottom: 20px;
 }
 
@@ -670,7 +667,7 @@
 }
 
 .upgrade-choice:hover {
-    border-color: #FFD700;
+    border-color: var(--sc-gold);
     transform: translateY(-5px);
     box-shadow: 0 8px 25px rgba(255, 215, 0, 0.3);
 }
