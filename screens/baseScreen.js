@@ -194,6 +194,25 @@ class BaseScreen {
     }
 
     /**
+     * Remove tracked listeners attached to an element or any descendant.
+     * Useful when a screen creates temporary DOM (e.g. modal dialogs).
+     */
+    removeTrackedEventListeners(root) {
+        if (!root) return;
+        var remaining = [];
+        this.eventListeners.forEach(({ element, event, handler, options }) => {
+            var isRoot = element === root;
+            var isInside = root.contains && root.contains(element);
+            if (isRoot || isInside) {
+                element.removeEventListener(event, handler, options);
+            } else {
+                remaining.push({ element, event, handler, options });
+            }
+        });
+        this.eventListeners = remaining;
+    }
+
+    /**
      * Navigate to another screen
      */
     navigateTo(screenName, data = {}) {
@@ -270,10 +289,19 @@ class BaseScreen {
     }
 
     /**
+     * Subclass cleanup hook called by destroy()
+     */
+    onDestroy() {
+        // Override in child classes for custom cleanup
+    }
+
+    /**
      * Cleanup and destroy screen
      */
     destroy() {
         try {
+            this.onDestroy();
+
             // Remove event listeners
             this.removeAllEventListeners();
             

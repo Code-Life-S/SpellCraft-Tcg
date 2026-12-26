@@ -8,7 +8,7 @@ class QuestsScreen extends BaseScreen {
         if (window.templateLoader && typeof window.templateLoader.loadCSSList === 'function') {
             await window.templateLoader.loadCSSList([
                 'screens/shared/screenCommon.css',
-                'screens/components/quest-toast/questToast.css'
+                'screens/components/toast/toastStack.css'
             ]);
         }
         var html = await window.templateLoader.loadScreenTemplate('screens/quests', 'questsScreen');
@@ -175,7 +175,7 @@ class QuestsScreen extends BaseScreen {
         }
     }
 
-    destroy() {
+    onDestroy() {
         this.quests = [];
     }
 

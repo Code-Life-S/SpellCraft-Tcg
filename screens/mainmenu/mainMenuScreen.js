@@ -8,12 +8,18 @@ class MainMenuScreen extends BaseScreen {
         this.soundManager = null;
         this.backgroundMusicStarted = false;
         this.cardManager = null;
+        this.activeDialogModal = null;
+        this.optionsModal = null;
+        this.bossTestModal = null;
     }
 
     async setupContent() {
         try {
             if (window.templateLoader && typeof window.templateLoader.loadCSSList === 'function') {
-                await window.templateLoader.loadCSSList(['screens/shared/screenCommon.css']);
+                await window.templateLoader.loadCSSList([
+                    'screens/shared/screenCommon.css',
+                    'screens/components/modal/modalComponent.css'
+                ]);
             }
             // Load HTML template from external file
             const html = await window.templateLoader.loadScreenTemplate('screens/mainmenu', 'mainMenuScreen');
@@ -64,25 +70,34 @@ class MainMenuScreen extends BaseScreen {
             () => this.openTestBossMenu()
         );
 
-        // Boss test overlay click delegation
-        this.addEventListenerSafe(
-            this.element.querySelector('#boss-test-overlay'),
-            'click',
-            (e) => {
+        // Boss test overlay click + keyboard delegation
+        var bossOverlay = this.element.querySelector('#boss-test-overlay');
+        if (bossOverlay) {
+            bossOverlay.querySelectorAll('.boss-test-card').forEach(function(card) {
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+            });
+
+            this.addEventListenerSafe(bossOverlay, 'click', (e) => {
                 var card = e.target.closest('.boss-test-card');
                 if (card) {
                     this.launchTestBoss(card.dataset.bossId);
                 }
-            }
-        );
+            });
+
+            this.addEventListenerSafe(bossOverlay, 'keydown', (e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                var card = e.target.closest('.boss-test-card');
+                if (!card) return;
+                e.preventDefault();
+                this.launchTestBoss(card.dataset.bossId);
+            });
+        }
 
         this.addEventListenerSafe(
             this.element.querySelector('#boss-test-cancel'),
             'click',
-            () => {
-                var overlay = this.element.querySelector('#boss-test-overlay');
-                if (overlay) overlay.classList.add('hidden');
-            }
+            () => this.closeTestBossMenu()
         );
 
         this.addEventListenerSafe(
@@ -114,17 +129,6 @@ class MainMenuScreen extends BaseScreen {
             this.element.querySelector('#options-exit'),
             'click',
             () => this.exitGame()
-        );
-
-        // Close overlay on background click
-        this.addEventListenerSafe(
-            this.element.querySelector('#options-overlay'),
-            'click',
-            (e) => {
-                if (e.target === e.currentTarget) {
-                    this.closeOptions();
-                }
-            }
         );
 
         // Audio controls
@@ -263,6 +267,34 @@ class MainMenuScreen extends BaseScreen {
         }
     }
 
+    openDialogOverlay(overlay, initialFocusSelector) {
+        var modal = window.ModalHelper.open(overlay, {
+            initialFocusSelector: initialFocusSelector,
+            onClose: () => {
+                this.removeTrackedEventListeners(overlay);
+                if (this.activeDialogModal === modal) {
+                    this.activeDialogModal = null;
+                }
+            }
+        });
+        this.activeDialogModal = modal;
+        return modal;
+    }
+
+    closeAllModals() {
+        if (this.activeDialogModal) this.activeDialogModal.close();
+        if (this.optionsModal) this.optionsModal.close();
+        if (this.bossTestModal) this.bossTestModal.close();
+    }
+
+    async onBeforeHide() {
+        this.closeAllModals();
+    }
+
+    onDestroy() {
+        this.closeAllModals();
+    }
+
     async showAdventureChoiceDialog(state) {
         var progress = 'Wave ' + (state.currentWave || 1);
         var html = await window.templateLoader.loadHTML('screens/mainmenu/adventureChoiceDialog.html');
@@ -272,32 +304,28 @@ class MainMenuScreen extends BaseScreen {
 
         document.body.appendChild(overlay);
 
+        var modal = this.openDialogOverlay(overlay, '#adventure-continue');
+
         var continueBtn = overlay.querySelector('#adventure-continue');
         var newRunBtn = overlay.querySelector('#adventure-new-run');
         var cancelBtn = overlay.querySelector('#adventure-cancel');
 
-        continueBtn.addEventListener('click', () => {
-            document.body.removeChild(overlay);
+        this.addEventListenerSafe(continueBtn, 'click', () => {
+            modal.close();
             this.playButtonSound();
             this.navigateTo('game', { resume: true });
         });
 
-        newRunBtn.addEventListener('click', () => {
-            document.body.removeChild(overlay);
+        this.addEventListenerSafe(newRunBtn, 'click', () => {
+            modal.close();
             AdventureStateManager.clearState();
             this.playButtonSound();
             this.showDeckSelectionDialog();
         });
 
-        cancelBtn.addEventListener('click', () => {
-            document.body.removeChild(overlay);
+        this.addEventListenerSafe(cancelBtn, 'click', () => {
+            modal.close();
             this.playButtonSound();
-        });
-
-        overlay.addEventListener('click', function(e) {
-            if (e.target === overlay) {
-                document.body.removeChild(overlay);
-            }
         });
     }
 
@@ -315,31 +343,49 @@ class MainMenuScreen extends BaseScreen {
             await this.navigateTo('deck-list');
             return;
         }
-        
-        // Create deck selection overlay
-        var deckListHtml = availableDecks.map(function(deck) {
-            var cls = window.getClassById && deck.class ? window.getClassById(deck.class) : null;
-            var classIcon = cls ? cls.art : '?';
-            return '<div class="deck-selection-item" data-deck-id="' + deck.id + '">' +
-                '<div class="deck-selection-name">' + deck.name + '</div>' +
-                '<div class="deck-selection-info">' +
-                    this.calculateDeckSize(deck) + ' cards' +
-                    ' <span class="deck-class-icon">' + classIcon + '</span>' +
-                    (deck.isDefault ? ' (Default)' : ' (Custom)') +
-                '</div>' +
-            '</div>';
-        }, this).join('');
 
         var html = await window.templateLoader.loadHTML('screens/mainmenu/deckSelectionDialog.html');
         var overlay = document.createElement('div');
-        overlay.innerHTML = html.replace('{{deckList}}', deckListHtml);
+        overlay.innerHTML = html;
         overlay = overlay.firstElementChild;
-        
+
+        // Build deck items safely with DOM APIs
+        var listEl = overlay.querySelector('#deck-selection-list');
+        availableDecks.forEach((deck) => {
+            const classInfo = window.getClassById && deck.class ? window.getClassById(deck.class) : null;
+            const classIcon = classInfo ? classInfo.art : '?';
+
+            const item = document.createElement('div');
+            item.className = 'deck-selection-item';
+            item.dataset.deckId = deck.id;
+            item.setAttribute('role', 'button');
+            item.setAttribute('tabindex', '0');
+            item.setAttribute('aria-pressed', 'false');
+
+            const nameEl = document.createElement('div');
+            nameEl.className = 'deck-selection-name';
+            nameEl.textContent = deck.name;
+
+            const infoEl = document.createElement('div');
+            infoEl.className = 'deck-selection-info';
+            infoEl.appendChild(document.createTextNode(this.calculateDeckSize(deck) + ' cards '));
+
+            const iconEl = document.createElement('span');
+            iconEl.className = 'deck-class-icon';
+            iconEl.textContent = classIcon;
+            infoEl.appendChild(iconEl);
+            infoEl.appendChild(document.createTextNode(deck.isDefault ? ' (Default)' : ' (Custom)'));
+
+            item.appendChild(nameEl);
+            item.appendChild(infoEl);
+            listEl.appendChild(item);
+        });
+
         // Add to page
         document.body.appendChild(overlay);
-        
+
         // Bind events
-        this.bindDeckSelectionEvents(overlay, availableDecks);
+        this.bindDeckSelectionEvents(overlay);
     }
 
     calculateDeckSize(deck) {
@@ -349,52 +395,55 @@ class MainMenuScreen extends BaseScreen {
         return 0;
     }
 
-    bindDeckSelectionEvents(overlay, availableDecks) {
+    bindDeckSelectionEvents(overlay) {
         let selectedDeckId = null;
-        
-        // Deck item selection
-        overlay.querySelectorAll('.deck-selection-item').forEach(item => {
-            this.addEventListenerSafe(item, 'click', () => {
-                // Remove previous selection
-                overlay.querySelectorAll('.deck-selection-item').forEach(i => i.classList.remove('selected'));
-                
-                // Select this item
-                item.classList.add('selected');
-                selectedDeckId = item.dataset.deckId;
-                
-                // Enable confirm button
-                overlay.querySelector('#confirm-deck-selection').disabled = false;
-                
-                this.playButtonSound();
+        var modal = this.openDialogOverlay(overlay, '.deck-selection-item');
+        var listEl = overlay.querySelector('#deck-selection-list');
+        var confirmBtn = overlay.querySelector('#confirm-deck-selection');
+
+        var selectItem = (item) => {
+            listEl.querySelectorAll('.deck-selection-item').forEach(i => {
+                i.classList.remove('selected');
+                i.setAttribute('aria-pressed', 'false');
             });
+            item.classList.add('selected');
+            item.setAttribute('aria-pressed', 'true');
+            selectedDeckId = item.dataset.deckId;
+            confirmBtn.disabled = false;
+            this.playButtonSound();
+        };
+
+        this.addEventListenerSafe(listEl, 'click', (e) => {
+            const item = e.target.closest('.deck-selection-item');
+            if (item) selectItem(item);
         });
-        
+
+        this.addEventListenerSafe(listEl, 'keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const item = e.target.closest('.deck-selection-item');
+            if (!item) return;
+            e.preventDefault();
+            selectItem(item);
+        });
+
         // Cancel button
         this.addEventListenerSafe(overlay.querySelector('#cancel-deck-selection'), 'click', () => {
-            document.body.removeChild(overlay);
+            modal.close();
             this.playButtonSound();
         });
-        
+
         // Confirm button
-        this.addEventListenerSafe(overlay.querySelector('#confirm-deck-selection'), 'click', async () => {
-            if (selectedDeckId) {
-                document.body.removeChild(overlay);
-                
-                // Get deck class and set it as active
-                var deck = this.cardManager.deckStorage.getDeck(selectedDeckId);
-                var classId = deck && deck.class ? deck.class : 'pyromancer';
-                ClassManager.setActiveClass(classId);
-                
-                // Navigate directly to game
-                await this.navigateTo('game', { deckId: selectedDeckId });
-            }
-        });
-        
-        // Close on overlay click
-        overlay.addEventListener('click', (e) => {
-            if (e.target === overlay) {
-                document.body.removeChild(overlay);
-            }
+        this.addEventListenerSafe(confirmBtn, 'click', async () => {
+            if (!selectedDeckId) return;
+            modal.close();
+
+            // Get deck class and set it as active
+            var deck = this.cardManager.deckStorage.getDeck(selectedDeckId);
+            var classId = deck && deck.class ? deck.class : 'pyromancer';
+            ClassManager.setActiveClass(classId);
+
+            // Navigate directly to game
+            await this.navigateTo('game', { deckId: selectedDeckId });
         });
     }
 
@@ -426,12 +475,14 @@ class MainMenuScreen extends BaseScreen {
 
         document.body.appendChild(overlay);
 
+        var modal = this.openDialogOverlay(overlay, '#arena-continue');
+
         const continueBtn = overlay.querySelector('#arena-continue');
         const newArenaBtn = overlay.querySelector('#arena-new-arena');
         const cancelBtn = overlay.querySelector('#arena-cancel');
 
-        continueBtn.addEventListener('click', () => {
-            document.body.removeChild(overlay);
+        this.addEventListenerSafe(continueBtn, 'click', () => {
+            modal.close();
             this.playButtonSound();
             if (state.phase === 'adventure') {
                 this.navigateTo('arena-adventure');
@@ -440,22 +491,16 @@ class MainMenuScreen extends BaseScreen {
             }
         });
 
-        newArenaBtn.addEventListener('click', () => {
-            document.body.removeChild(overlay);
+        this.addEventListenerSafe(newArenaBtn, 'click', () => {
+            modal.close();
             ArenaStateManager.clearState();
             this.playButtonSound();
             this.navigateTo('class-select', { mode: 'arena' });
         });
 
-        cancelBtn.addEventListener('click', () => {
-            document.body.removeChild(overlay);
+        this.addEventListenerSafe(cancelBtn, 'click', () => {
+            modal.close();
             this.playButtonSound();
-        });
-
-        overlay.addEventListener('click', (e) => {
-            if (e.target === overlay) {
-                document.body.removeChild(overlay);
-            }
         });
     }
 
@@ -466,11 +511,24 @@ class MainMenuScreen extends BaseScreen {
 
     async openOptions() {
         this.playButtonSound();
+        if (this.optionsModal && this.optionsModal.isOpen()) return;
         var overlay = this.element.querySelector('#options-overlay');
-        if (overlay) overlay.classList.remove('hidden');
+        if (!overlay) return;
+        var modal = window.ModalHelper.open(overlay, {
+            removeOnClose: false,
+            initialFocusSelector: '#options-close',
+            onClose: () => {
+                if (this.optionsModal === modal) this.optionsModal = null;
+            }
+        });
+        this.optionsModal = modal;
     }
 
     closeOptions() {
+        if (this.optionsModal) {
+            this.optionsModal.close();
+            return;
+        }
         var overlay = this.element.querySelector('#options-overlay');
         if (overlay) overlay.classList.add('hidden');
     }
@@ -532,14 +590,31 @@ class MainMenuScreen extends BaseScreen {
 
     openTestBossMenu() {
         this.playButtonSound();
+        if (this.bossTestModal && this.bossTestModal.isOpen()) return;
         var overlay = this.element.querySelector('#boss-test-overlay');
-        if (overlay) overlay.classList.remove('hidden');
+        if (!overlay) return;
+        var modal = window.ModalHelper.open(overlay, {
+            removeOnClose: false,
+            initialFocusSelector: '.boss-test-card',
+            onClose: () => {
+                if (this.bossTestModal === modal) this.bossTestModal = null;
+            }
+        });
+        this.bossTestModal = modal;
+    }
+
+    closeTestBossMenu() {
+        if (this.bossTestModal) {
+            this.bossTestModal.close();
+            return;
+        }
+        var overlay = this.element.querySelector('#boss-test-overlay');
+        if (overlay) overlay.classList.add('hidden');
     }
 
     async launchTestBoss(bossId) {
         this.playButtonSound();
-        var overlay = this.element.querySelector('#boss-test-overlay');
-        if (overlay) overlay.classList.add('hidden');
+        this.closeTestBossMenu();
 
         // Get random class from all available
         var allClasses = window.CLASSES || [];
@@ -613,16 +688,18 @@ class MainMenuScreen extends BaseScreen {
     }
 
     handleKeyboard(e) {
-        // Handle keyboard shortcuts
-        switch(e.key) {
-            case 'Enter':
-                // Start adventure with Enter key
-                this.startAdventure();
-                break;
-            case 'Escape':
-                // Exit game with Escape key
-                this.exitGame();
-                break;
+        // Ignore shortcuts while a modal is open; ModalHelper owns modal keyboard handling.
+        if (document.querySelector('.sc-modal-overlay:not(.hidden)')) return;
+
+        if (e.key === 'Enter') {
+            var target = e.target;
+            if (target && typeof target.closest === 'function' &&
+                target.closest('button, a, input, select, textarea, [role="button"], [contenteditable="true"]')) {
+                return;
+            }
+            this.startAdventure();
+        } else if (e.key === 'Escape') {
+            this.exitGame();
         }
     }
 

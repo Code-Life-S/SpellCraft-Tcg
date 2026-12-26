@@ -13,7 +13,7 @@ class AchievementsScreen extends BaseScreen {
                 'screens/achievements/components/achievementCard.css',
                 'screens/achievements/components/achievementDetail.css',
                 'screens/achievements/components/achievementCategory.css',
-                'screens/components/achievement-toast/achievementToast.css'
+                'screens/components/toast/toastStack.css'
             ]);
         }
         const html = await window.templateLoader.loadScreenTemplate('screens/achievements', 'achievementsScreen');
@@ -135,7 +135,7 @@ class AchievementsScreen extends BaseScreen {
         this.navigateTo('mainmenu');
     }
 
-    destroy() {
+    onDestroy() {
         this.categories.forEach(function(c) { c.destroy(); });
         this.categories = [];
         if (this.detailPanel) this.detailPanel.destroy();

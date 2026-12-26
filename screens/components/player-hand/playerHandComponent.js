@@ -25,17 +25,34 @@ class PlayerHandComponent {
         cardDiv.dataset.handIndex = index;
         cardDiv.dataset.instanceId = card.instanceId || '';
 
+        // Keyboard accessibility: hand cards act as buttons
+        cardDiv.setAttribute('role', 'button');
+        cardDiv.setAttribute('tabindex', '0');
+        cardDiv.setAttribute('aria-pressed', 'false');
+        cardDiv.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                cardDiv.click();
+            }
+        });
+
         return cardDiv;
     }
 
     selectCard(index) {
         this.deselectAll();
         const card = this.container.querySelector(`[data-hand-index="${index}"]`);
-        if (card) card.classList.add('selected');
+        if (card) {
+            card.classList.add('selected');
+            card.setAttribute('aria-pressed', 'true');
+        }
     }
 
     deselectAll() {
-        this.container.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+        this.container.querySelectorAll('.card').forEach(c => {
+            c.classList.remove('selected');
+            c.setAttribute('aria-pressed', 'false');
+        });
     }
 
     addCastingEffect(index) {

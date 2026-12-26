@@ -846,6 +846,15 @@ class GameplayScreenBase extends BaseScreen {
             wrapper.className = 'upgrade-choice';
             wrapper.dataset.index = i;
             wrapper.dataset.phase = phase;
+            // Keyboard accessibility: choice wrappers act as buttons
+            wrapper.setAttribute('role', 'button');
+            wrapper.setAttribute('tabindex', '0');
+            wrapper.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.handleChoiceClick(i);
+                }
+            });
 
             const cardData = choice.previewCard;
             if (cardData) {

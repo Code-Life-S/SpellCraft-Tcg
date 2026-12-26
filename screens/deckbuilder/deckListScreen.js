@@ -6,6 +6,10 @@ class DeckListScreen extends BaseScreen {
     }
 
     async setupContent() {
+        if (window.templateLoader && typeof window.templateLoader.loadCSSList === 'function') {
+            await window.templateLoader.loadCSSList(['screens/shared/screenCommon.css']);
+        }
+
         // Load decks from CardManager
         this.cardManager = new CardManager();
         await this.cardManager.loadCards();

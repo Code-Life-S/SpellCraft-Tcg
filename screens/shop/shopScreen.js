@@ -11,12 +11,16 @@ var SHOP_ITEMS = [
 class ShopScreen extends BaseScreen {
     constructor(screenManager) {
         super(screenManager);
+        this._buyParchmentsModal = null;
     }
 
     async setupContent() {
         try {
             if (window.templateLoader && typeof window.templateLoader.loadCSSList === 'function') {
-                await window.templateLoader.loadCSSList(['screens/shared/screenCommon.css']);
+                await window.templateLoader.loadCSSList([
+                    'screens/shared/screenCommon.css',
+                    'screens/components/modal/modalComponent.css'
+                ]);
             }
         } catch (error) {
             console.warn('Failed to load shared CSS:', error);
@@ -45,6 +49,13 @@ class ShopScreen extends BaseScreen {
 
     onAfterHide() {
         this.destroy();
+    }
+
+    onDestroy() {
+        if (this._buyParchmentsModal && this._buyParchmentsModal.isOpen && this._buyParchmentsModal.isOpen()) {
+            this._buyParchmentsModal.close();
+        }
+        this._buyParchmentsModal = null;
     }
 
     _onBack() {
@@ -121,14 +132,14 @@ class ShopScreen extends BaseScreen {
 
     _showBuyParchmentsPlaceholder() {
         var overlay = document.createElement('div');
-        overlay.className = 'shop-placeholder-overlay';
+        overlay.className = 'sc-modal-overlay';
 
         var panel = document.createElement('div');
-        panel.className = 'shop-placeholder-panel';
+        panel.className = 'shop-placeholder-panel sc-modal-panel';
 
         var icon = document.createElement('div');
         icon.className = 'shop-placeholder-icon';
-        icon.textContent = '📜';
+        icon.textContent = 'Shopping bag';
 
         var title = document.createElement('h2');
         title.className = 'shop-placeholder-title';
@@ -137,8 +148,6 @@ class ShopScreen extends BaseScreen {
         var text = document.createElement('p');
         text.className = 'shop-placeholder-text';
         text.appendChild(document.createTextNode('Le paiement en argent reel sera disponible prochainement.'));
-        text.appendChild(document.createElement('br'));
-        text.appendChild(document.createElement('br'));
         text.appendChild(document.createTextNode('En attendant, gagnez des Parchemins en completant vos quetes quotidiennes !'));
 
         var closeBtn = document.createElement('button');
@@ -154,17 +163,14 @@ class ShopScreen extends BaseScreen {
         overlay.appendChild(panel);
         document.body.appendChild(overlay);
 
-        closeBtn.addEventListener('click', function() {
-            document.body.removeChild(overlay);
+        var modal = window.ModalHelper.open(overlay, {
+            initialFocusSelector: '#placeholder-close'
         });
-        overlay.addEventListener('click', function(e) {
-            if (e.target === overlay) {
-                document.body.removeChild(overlay);
-            }
-        });
-    }
+        this._buyParchmentsModal = modal;
 
-    destroy() {
+        closeBtn.addEventListener('click', function() {
+            modal.close();
+        });
     }
 
     getScreenClass() {

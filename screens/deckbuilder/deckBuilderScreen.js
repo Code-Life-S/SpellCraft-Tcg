@@ -26,6 +26,7 @@ class DeckBuilderScreen extends BaseScreen {
             // Load shared component CSS before screen-specific CSS
             if (window.templateLoader && typeof window.templateLoader.loadCSSList === 'function') {
                 await window.templateLoader.loadCSSList([
+                    'screens/shared/screenCommon.css',
                     'screens/components/spell-card/spellCardComponent.css'
                 ]);
             }

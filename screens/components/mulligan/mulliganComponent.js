@@ -45,7 +45,7 @@ class MulliganComponent {
 
         var title = document.createElement('h2');
         title.className = 'mulligan-title';
-        title.textContent = 'Choose cards to replace (click to toggle)';
+        title.textContent = 'Choose cards to replace (click or Enter to toggle)';
 
         var confirmBtn = document.createElement('button');
         confirmBtn.className = 'mulligan-confirm-btn';
@@ -73,12 +73,22 @@ class MulliganComponent {
         var container = this.root.querySelector('#mulligan-hand');
         if (!container) return;
         container.innerHTML = '';
+        var _this = this;
 
         this.hand.forEach(function(card, index) {
             var el = SpellCardComponent.createCardElement(card, {
                 baseClass: 'mulligan-card'
             });
             el.dataset.handIndex = index;
+            el.setAttribute('role', 'button');
+            el.setAttribute('tabindex', '0');
+            el.setAttribute('aria-pressed', 'false');
+            el.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    _this._handleCardClick(index, el);
+                }
+            });
             container.appendChild(el);
         });
     }
@@ -110,9 +120,11 @@ class MulliganComponent {
         if (this.selectedIndices.has(index)) {
             this.selectedIndices.delete(index);
             cardEl.classList.remove('mulligan-selected');
+            cardEl.setAttribute('aria-pressed', 'false');
         } else {
             this.selectedIndices.add(index);
             cardEl.classList.add('mulligan-selected');
+            cardEl.setAttribute('aria-pressed', 'true');
         }
     }
 

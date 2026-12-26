@@ -285,15 +285,17 @@ class SpellCasterApp {
             const container = document.createElement('div');
             container.innerHTML = html;
 
+            const root = container.firstElementChild;
+
             // Find and populate elements
-            const errorMessage = container.querySelector('#app-error-message');
+            const errorMessage = root.querySelector('#app-error-message');
             if (errorMessage) errorMessage.textContent = message;
 
             // Add to DOM
-            document.body.appendChild(container.firstElementChild);
+            document.body.appendChild(root);
 
             // Add reload listener
-            const reloadBtn = container.querySelector('#error-reload');
+            const reloadBtn = root.querySelector('#error-reload');
             if (reloadBtn) {
                 reloadBtn.addEventListener('click', function() {
                     location.reload();

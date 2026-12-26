@@ -1,0 +1,23 @@
+.sc-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.sc-modal-panel {
+    background: linear-gradient(145deg, var(--sc-bg-deep), var(--sc-bg-mid));
+    border: 2px solid var(--sc-gold);
+    border-radius: 15px;
+    padding: 30px;
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+}
