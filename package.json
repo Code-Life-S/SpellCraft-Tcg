@@ -1,7 +1,0 @@
-{
-  "name": "spellcraft-tcg",
-  "private": true,
-  "scripts": {
-    "tree": "tree . -I node_modules"
-  }
-}

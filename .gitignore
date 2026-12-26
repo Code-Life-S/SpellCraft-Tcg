@@ -21,9 +21,6 @@ npm-debug.log*
 tmp_*
 temp_*
 
-# Node modules (if we add them later)
-node_modules/
-
 # Build files (if we add build process later)
 dist/
 build/
