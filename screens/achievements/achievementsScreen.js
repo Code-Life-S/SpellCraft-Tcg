@@ -23,7 +23,7 @@ class AchievementsScreen extends BaseScreen {
     getHeaderConfig() {
         return {
             title: 'Succes',
-            icon: '\uD83C\uDFC6',
+            icon: '🏆',
             context: [
                 { id: 'achievements-stats', className: 'screen-header-stats', text: '' }
             ]

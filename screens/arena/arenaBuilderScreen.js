@@ -83,12 +83,12 @@ class ArenaBuilderScreen extends BaseScreen {
     getHeaderConfig() {
         return {
             title: 'Arena Builder',
-            icon: '\uD83C\uDFDF\uFE0F',
+            icon: '🏗️',
             actions: [
                 {
                     id: 'new-arena-btn',
                     className: 'new-arena-btn',
-                    icon: '\uD83D\uDD04',
+                    icon: '🔄',
                     label: 'New Arena',
                     title: 'Start New Arena',
                     onClick: () => this.startNewArena()
@@ -96,7 +96,7 @@ class ArenaBuilderScreen extends BaseScreen {
                 {
                     id: 'resume-arena-btn',
                     className: 'resume-arena-btn',
-                    icon: '\u25B6\uFE0F',
+                    icon: '▶️',
                     label: 'Resume Arena',
                     title: 'Resume Arena',
                     hidden: true,
@@ -108,7 +108,7 @@ class ArenaBuilderScreen extends BaseScreen {
 
     getOptionsConfig() {
         return {
-            backLabel: 'Back',
+            backLabel: 'Back to Main Menu',
             onBack: () => this.goBack()
         };
     }

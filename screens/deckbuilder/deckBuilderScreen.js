@@ -77,12 +77,12 @@ class DeckBuilderScreen extends BaseScreen {
     getHeaderConfig() {
         return {
             title: 'Deck Builder',
-            icon: '\uD83C\uDFD7\uFE0F',
+            icon: '🏗️',
             actions: [
                 {
                     id: 'save-deck-btn',
                     className: 'save-deck-btn',
-                    icon: '\uD83D\uDCBE',
+                    icon: '💾',
                     label: 'Save',
                     title: 'Save Current Deck',
                     onClick: () => this.saveDeck()
@@ -90,7 +90,7 @@ class DeckBuilderScreen extends BaseScreen {
                 {
                     id: 'delete-deck-btn',
                     className: 'delete-deck-btn',
-                    icon: '\uD83D\uDDD1\uFE0F',
+                    icon: '🗑️',
                     label: 'Delete',
                     title: 'Delete Current Deck',
                     onClick: () => this.deleteDeck()
@@ -98,7 +98,7 @@ class DeckBuilderScreen extends BaseScreen {
                 {
                     id: 'new-deck-btn',
                     className: 'new-deck-btn',
-                    icon: '\u2795',
+                    icon: '➕',
                     label: 'New Deck',
                     title: 'Create New Deck',
                     onClick: () => this.createNewDeck()
@@ -109,8 +109,8 @@ class DeckBuilderScreen extends BaseScreen {
 
     getOptionsConfig() {
         return {
-            backLabel: 'Back to Decks',
-            onBack: () => this.navigateTo('deck-list')
+            backLabel: 'Back to Main Menu',
+            onBack: () => this.navigateTo('mainmenu')
         };
     }
 

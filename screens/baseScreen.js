@@ -319,8 +319,11 @@ class BaseScreen {
 
         this.element.classList.add('has-screen-header');
         var header = new window.ScreenHeaderComponent();
+        var optionsConfig = (typeof this.getOptionsConfig === 'function' ? this.getOptionsConfig() : null) || {};
         var mountOptions = Object.assign({}, config, {
-            onOptionsClick: () => this.openOptionsMenu()
+            onOptionsClick: () => this.openOptionsMenu(),
+            backLabel: config.backLabel || optionsConfig.backLabel || 'Back to Main Menu',
+            onBack: typeof config.onBack === 'function' ? config.onBack : optionsConfig.onBack
         });
         await header.mount(this.element, mountOptions);
         this.headerComp = header;

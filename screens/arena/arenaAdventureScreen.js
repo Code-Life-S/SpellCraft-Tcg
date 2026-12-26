@@ -447,10 +447,8 @@ class ArenaAdventureScreen extends GameplayScreenBase {
 
     backToMenu() {
         this.soundManager?.play('button_click');
-        if (confirm('Return to main menu? You can continue this arena run later.')) {
-            this.saveMidRoundState();
-            this.navigateTo('mainmenu');
-        }
+        this.saveMidRoundState();
+        this.navigateTo('mainmenu');
     }
 
     renderEnemies() {

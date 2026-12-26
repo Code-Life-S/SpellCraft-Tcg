@@ -20,6 +20,8 @@ class ScreenHeaderComponent {
             icon: '',
             context: [],
             actions: [],
+            backLabel: '',
+            onBack: null,
             onOptionsClick: null
         }, options || {});
 
@@ -32,6 +34,7 @@ class ScreenHeaderComponent {
         this._renderBrand();
         this._renderContext();
         this._renderActions();
+        this._renderBackAction();
         this._bindOptionsButton();
 
         if (container) {
@@ -90,7 +93,7 @@ class ScreenHeaderComponent {
     }
 
     _renderActions() {
-        var actionsEl = this.element.querySelector('.screen-header-screen-actions');
+        var actionsEl = this.element.querySelector('.screen-header-custom-actions');
         if (!actionsEl) return;
         actionsEl.innerHTML = '';
 
@@ -131,6 +134,30 @@ class ScreenHeaderComponent {
         });
     }
 
+    _renderBackAction() {
+        var backBtn = this.element.querySelector('.screen-header-back');
+        if (!backBtn) return;
+
+        if (typeof this.options.onBack !== 'function') {
+            backBtn.classList.add('hidden');
+            return;
+        }
+
+        var label = this.options.backLabel || 'Back to Main Menu';
+        backBtn.title = label;
+        backBtn.setAttribute('aria-label', label);
+        backBtn.classList.remove('hidden');
+
+        var handler = () => {
+            if (window.AudioController) {
+                window.AudioController.getGlobal().playClick();
+            }
+            this.options.onBack();
+        };
+        backBtn.addEventListener('click', handler);
+        this._listeners.push({ element: backBtn, event: 'click', handler: handler });
+    }
+
     _bindOptionsButton() {
         var optionsBtn = this.element.querySelector('.screen-header-options');
         if (!optionsBtn) return;
@@ -149,7 +176,7 @@ class ScreenHeaderComponent {
 
     _getActionButton(id) {
         if (!this.element || !id) return null;
-        var actionsEl = this.element.querySelector('.screen-header-screen-actions');
+        var actionsEl = this.element.querySelector('.screen-header-custom-actions');
         return actionsEl ? actionsEl.querySelector('#' + id) : null;
     }
 

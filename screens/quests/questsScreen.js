@@ -18,7 +18,7 @@ class QuestsScreen extends BaseScreen {
     getHeaderConfig() {
         return {
             title: 'Quetes Quotidiennes',
-            icon: '\uD83D\uDCCB',
+            icon: '📋',
             context: [
                 { id: 'quests-stats', className: 'screen-header-stats', text: '0/3 completees' }
             ]

@@ -32,13 +32,13 @@ class ShopScreen extends BaseScreen {
     getHeaderConfig() {
         return {
             title: 'Boutique',
-            icon: '\uD83D\uDED2',
+            icon: '🛒',
             context: [
                 {
                     id: 'shop-balance',
                     className: 'screen-header-group',
                     children: [
-                        { tag: 'span', className: 'screen-header-icon', text: '\uD83D\uDCDC' },
+                        { tag: 'span', className: 'screen-header-icon', text: '📜' },
                         { tag: 'span', id: 'shop-balance-amount', className: 'screen-header-value', text: '0' }
                     ]
                 }

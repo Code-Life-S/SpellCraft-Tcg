@@ -68,6 +68,7 @@
     margin-left: auto;
 }
 
+.screen-header-custom-actions,
 .screen-header-screen-actions {
     display: flex;
     align-items: center;
@@ -90,6 +91,16 @@
 .screen-header-options {
     width: 38px;
     padding: 0;
+    font-size: 18px;
+}
+
+.screen-header-back {
+    width: 38px;
+    padding: 0;
+    font-size: 18px;
+}
+
+.screen-header-back .sc-btn-icon {
     font-size: 18px;
 }
 
@@ -179,6 +190,7 @@
         font-size: 12px;
     }
 
+    .screen-header-custom-actions,
     .screen-header-screen-actions {
         gap: 6px;
     }

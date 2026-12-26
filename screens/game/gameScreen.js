@@ -587,15 +587,12 @@ class GameScreen extends GameplayScreenBase {
     // UI Management Methods
     async backToMenu() {
         this.soundManager?.play('button_click');
-        
-        const confirmExit = confirm('Are you sure you want to return to the main menu? Your progress will be saved.');
-        if (confirmExit) {
-            // Save current state before leaving (mid-wave save)
-            this.saveAdventureState();
-            
-            // Navigate back to main menu
-            await this.navigateTo('mainmenu');
-        }
+
+        // Save current state before leaving (mid-wave save)
+        this.saveAdventureState();
+
+        // Navigate back to main menu
+        await this.navigateTo('mainmenu');
     }
 
     saveGameStats() {

@@ -110,7 +110,7 @@ class MainMenuScreen extends BaseScreen {
     getHeaderConfig() {
         return {
             title: 'Spell Caster',
-            icon: '\uD83D\uDD2E',
+            icon: '🔮',
             actions: []
         };
     }
@@ -121,14 +121,14 @@ class MainMenuScreen extends BaseScreen {
                 {
                     id: 'options-test-boss',
                     label: 'Test a Boss',
-                    icon: '\uD83E\uDDEA',
+                    icon: '🧪',
                     className: 'options-btn-test-boss',
                     onClick: () => this.openTestBossMenu()
                 },
                 {
                     id: 'options-exit',
                     label: 'Exit Game',
-                    icon: '\uD83D\uDEAA',
+                    icon: '🚪',
                     className: 'options-btn-danger',
                     onClick: () => this.exitGame()
                 }

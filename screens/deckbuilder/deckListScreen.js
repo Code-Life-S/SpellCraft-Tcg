@@ -97,12 +97,12 @@ class DeckListScreen extends BaseScreen {
     getHeaderConfig() {
         return {
             title: 'Your Decks',
-            icon: '\uD83D\uDCDA',
+            icon: '📚',
             actions: [
                 {
                     id: 'new-deck-btn',
                     className: 'new-deck-btn',
-                    icon: '\u2795',
+                    icon: '➕',
                     label: 'New Deck',
                     title: 'Create New Deck',
                     onClick: () => this.createNewDeck()

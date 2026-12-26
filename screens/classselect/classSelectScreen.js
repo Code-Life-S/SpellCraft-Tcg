@@ -129,7 +129,7 @@ class ClassSelectScreen extends BaseScreen {
     getHeaderConfig() {
         return {
             title: 'Choisissez votre Classe',
-            icon: '\uD83E\uDDD9',
+            icon: '🧙',
             context: [
                 { className: 'screen-header-subtitle', text: 'Chaque classe offre un style de jeu unique' }
             ]

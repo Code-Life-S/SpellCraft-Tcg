@@ -58,7 +58,7 @@ class GameplayScreenBase extends BaseScreen {
         var isArena = this.getHeaderMode() === 'arena';
         return {
             title: isArena ? 'Arena' : 'Adventure',
-            icon: isArena ? '\uD83C\uDFDF\uFE0F' : '\u2694\uFE0F',
+            icon: isArena ? '🏗️' : '⚔️',
             context: [
                 {
                     className: 'screen-header-group',

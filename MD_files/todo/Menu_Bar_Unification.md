@@ -27,8 +27,19 @@ Completed: 2026-12-26
 - [x] Run node --check on modified JS files and review diff.
 - [x] Report changes; user handles UI testing.
 
+## Follow-up - Header Back Button and Readable Icons (DONE)
+- [x] Add a Back to Main Menu button next to Options in the shared header on all screens except Main Menu.
+- [x] Keep screen-specific actions in a separate custom actions slot; screen-header-screen-actions now holds Back to Main Menu and Options.
+- [x] Keep Back to Main Menu in the Options popup and align Deck Builder / Arena Builder options with the direct Main Menu return.
+- [x] Replace unicode escape icon values in header/options configs with literal readable icons in JS/HTML.
+- [x] Make the header back button icon-only using the same arrow icon as Options (no visible label), and remove the arena and adventure return-to-menu confirmations while keeping state saves.
+
 ## Verification Notes
 - Fixed wrapper class collisions with content root classes on Main Menu, Class Select, Deck List, Deck Builder, Arena Builder, Arena Adventure, Achievements, Quests and Shop (wrapper classes now use view-* names; screen IDs unchanged). This keeps the shared header full-width and keeps layout roots filling the remaining viewport height.
 - node --check passes on all 18 modified/new JS files.
 - Headless Chrome UI smoke test: 123/123 checks passed, 0 runtime errors, 0 console errors. Covered all screens, shared header layout at 1440x900, Options open/close/toggles, boss test flow, sidebar toggles, audio toggles/persistence across reload, and destroyed-screen recreation (Quests).
 - No commit made; awaiting user UI testing and approval.
+
+## Follow-up Verification
+- node --check passes on modified header, arena adventure and game JS files.
+- Headless Chrome check: 7/7 checks passed, 0 runtime/console errors. Verified icon-only back button using popup arrow, click returns on class select, game and arena adventure, and no confirmation dialogs are triggered.
