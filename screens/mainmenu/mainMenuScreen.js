@@ -6,10 +6,8 @@ class MainMenuScreen extends BaseScreen {
     constructor(screenManager) {
         super(screenManager);
         this.soundManager = null;
-        this.backgroundMusicStarted = false;
         this.cardManager = null;
         this.activeDialogModal = null;
-        this.optionsModal = null;
         this.bossTestModal = null;
     }
 
@@ -55,19 +53,6 @@ class MainMenuScreen extends BaseScreen {
             this.element.querySelector('#deck-builder'),
             'click',
             () => this.openDeckBuilder()
-        );
-
-        this.addEventListenerSafe(
-            this.element.querySelector('#options'),
-            'click',
-            () => this.openOptions()
-        );
-
-        // Test Boss button
-        this.addEventListenerSafe(
-            this.element.querySelector('#test-boss'),
-            'click',
-            () => this.openTestBossMenu()
         );
 
         // Boss test overlay click + keyboard delegation
@@ -118,96 +103,50 @@ class MainMenuScreen extends BaseScreen {
             () => this.openAchievements()
         );
 
-        // Options overlay
-        this.addEventListenerSafe(
-            this.element.querySelector('#options-close'),
-            'click',
-            () => this.closeOptions()
-        );
-
-        this.addEventListenerSafe(
-            this.element.querySelector('#options-exit'),
-            'click',
-            () => this.exitGame()
-        );
-
-        // Audio controls
-        this.addEventListenerSafe(
-            this.element.querySelector('#menu-toggle-sound'),
-            'click',
-            () => this.toggleSound()
-        );
-
-        this.addEventListenerSafe(
-            this.element.querySelector('#menu-toggle-music'),
-            'click',
-            () => this.toggleMusic()
-        );
-
         // Keyboard navigation
         this.addEventListenerSafe(document, 'keydown', (e) => this.handleKeyboard(e));
     }
 
+    getHeaderConfig() {
+        return {
+            title: 'Spell Caster',
+            icon: '\uD83D\uDD2E',
+            actions: []
+        };
+    }
+
+    getOptionsConfig() {
+        return {
+            extraActions: [
+                {
+                    id: 'options-test-boss',
+                    label: 'Test a Boss',
+                    icon: '\uD83E\uDDEA',
+                    className: 'options-btn-test-boss',
+                    onClick: () => this.openTestBossMenu()
+                },
+                {
+                    id: 'options-exit',
+                    label: 'Exit Game',
+                    icon: '\uD83D\uDEAA',
+                    className: 'options-btn-danger',
+                    onClick: () => this.exitGame()
+                }
+            ]
+        };
+    }
+
     async onAfterShow() {
-        // Start background music after a short delay
-        if (!this.backgroundMusicStarted) {
-            setTimeout(() => {
-                this.startBackgroundMusic();
-            }, 1000);
-        }
-
-        // Update audio button states
-        this.updateAudioButtons();
-
         // Update quest button state
         this.updateQuestButton();
     }
 
     initializeSoundManager() {
         if (window.SoundManager) {
-            // Use global sound manager instance to prevent multiple background music
+            // Single shared instance; the global AudioController handles preferences and music
             this.soundManager = SoundManager.getOrCreateGlobalInstance();
-            
-            // Load and apply saved audio preferences
-            this.initializeAudioPreferences();
         } else {
             console.warn('SoundManager not available');
-        }
-    }
-
-    initializeAudioPreferences() {
-        if (this.soundManager && window.AudioController) {
-            AudioController.applySavedPreferences(this.soundManager);
-        }
-    }
-
-    startBackgroundMusic() {
-        if (this.soundManager && !this.backgroundMusicStarted) {
-            const shouldPlayMusic = StateManager.getBoolean(StateManager.KEYS.MUSIC_ENABLED, true);
-            
-            if (shouldPlayMusic) {
-                this.soundManager.playBackgroundMusic();
-            }
-            
-            this.backgroundMusicStarted = true;
-        }
-    }
-
-    updateAudioButtons() {
-        const soundBtn = this.element.querySelector('#menu-toggle-sound');
-        const musicBtn = this.element.querySelector('#menu-toggle-music');
-
-        if (this.soundManager && soundBtn && musicBtn) {
-            // Update sound button
-            const soundEnabled = this.soundManager.enabled;
-            soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
-            soundBtn.classList.toggle('disabled', !soundEnabled);
-
-            // Update music button
-            const musicEnabled = StateManager.getBoolean(StateManager.KEYS.MUSIC_ENABLED, true);
-            const isPlaying = this.soundManager.backgroundMusicPlaying;
-            musicBtn.textContent = (musicEnabled && isPlaying) ? '🎶' : '🎵';
-            musicBtn.classList.toggle('disabled', !musicEnabled);
         }
     }
 
@@ -283,7 +222,7 @@ class MainMenuScreen extends BaseScreen {
 
     closeAllModals() {
         if (this.activeDialogModal) this.activeDialogModal.close();
-        if (this.optionsModal) this.optionsModal.close();
+        this.closeOptionsMenu();
         if (this.bossTestModal) this.bossTestModal.close();
     }
 
@@ -509,30 +448,6 @@ class MainMenuScreen extends BaseScreen {
         await this.navigateTo('deck-list');
     }
 
-    async openOptions() {
-        this.playButtonSound();
-        if (this.optionsModal && this.optionsModal.isOpen()) return;
-        var overlay = this.element.querySelector('#options-overlay');
-        if (!overlay) return;
-        var modal = window.ModalHelper.open(overlay, {
-            removeOnClose: false,
-            initialFocusSelector: '#options-close',
-            onClose: () => {
-                if (this.optionsModal === modal) this.optionsModal = null;
-            }
-        });
-        this.optionsModal = modal;
-    }
-
-    closeOptions() {
-        if (this.optionsModal) {
-            this.optionsModal.close();
-            return;
-        }
-        var overlay = this.element.querySelector('#options-overlay');
-        if (overlay) overlay.classList.add('hidden');
-    }
-
     async openAchievements() {
         this.playButtonSound();
         await this.navigateTo('achievements');
@@ -548,44 +463,6 @@ class MainMenuScreen extends BaseScreen {
             // But we can show a message or redirect
             this.showMessage('Thanks for playing! Close this tab to exit.', 'info', 5000);
         }
-    }
-
-    toggleSound() {
-        if (this.soundManager) {
-            const enabled = this.soundManager.toggle();
-            const button = this.element.querySelector('#menu-toggle-sound');
-            button.textContent = enabled ? '🔊' : '🔇';
-            button.classList.toggle('disabled', !enabled);
-            
-            // Save preference to localStorage
-            StateManager.setBoolean(StateManager.KEYS.SOUND_ENABLED, enabled);
-            this.playButtonSound();
-        }
-    }
-
-    toggleMusic() {
-        const button = this.element.querySelector('#menu-toggle-music');
-        const isPlaying = !button.classList.contains('disabled');
-        
-        if (isPlaying) {
-            if (this.soundManager) {
-                this.soundManager.stopBackgroundMusic();
-            }
-            button.textContent = '🎵';
-            button.classList.add('disabled');
-            // Save preference to localStorage
-            StateManager.setBoolean(StateManager.KEYS.MUSIC_ENABLED, false);
-        } else {
-            if (this.soundManager) {
-                this.soundManager.playBackgroundMusic();
-            }
-            button.textContent = '🎶';
-            button.classList.remove('disabled');
-            // Save preference to localStorage
-            StateManager.setBoolean(StateManager.KEYS.MUSIC_ENABLED, true);
-        }
-        
-        this.playButtonSound();
     }
 
     openTestBossMenu() {
@@ -710,7 +587,7 @@ class MainMenuScreen extends BaseScreen {
     }
 
     getScreenClass() {
-        return 'main-menu';
+        return 'view-main-menu';
     }
 
     getScreenId() {

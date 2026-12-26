@@ -153,8 +153,8 @@ class ScreenManager {
         const screenInfo = this.screens.get(screenName);
         
         try {
-            // Create screen instance if needed
-            if (!screenInfo.instance) {
+            // Create screen instance if needed (also recreate destroyed screens)
+            if (!screenInfo.instance || !screenInfo.instance.isInitialized) {
                 screenInfo.instance = new screenInfo.class(this);
                 await screenInfo.instance.initialize();
                 screenInfo.loaded = true;

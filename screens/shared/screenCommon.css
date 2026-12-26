@@ -15,43 +15,6 @@
     background: linear-gradient(135deg, var(--sc-bg-deep) 0%, var(--sc-bg-mid) 50%, var(--sc-bg-navy) 100%);
 }
 
-.screen-shell-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 24px;
-    background: rgba(0, 0, 0, 0.3);
-    border-bottom: 1px solid #333;
-    flex-shrink: 0;
-}
-
-.screen-shell-title {
-    font-size: 20px;
-    color: #fff;
-    margin: 0;
-}
-
-.screen-shell-stats {
-    font-size: 13px;
-    color: var(--sc-text-muted);
-}
-
-.back-button {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid #444;
-    color: var(--sc-text-soft);
-    padding: 6px 12px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 12px;
-    transition: all 0.2s ease;
-}
-
-.back-button:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: #fff;
-}
-
 /* Shared button primitives */
 
 .sc-btn {

@@ -94,19 +94,31 @@ class DeckListScreen extends BaseScreen {
         return 0;
     }
 
+    getHeaderConfig() {
+        return {
+            title: 'Your Decks',
+            icon: '\uD83D\uDCDA',
+            actions: [
+                {
+                    id: 'new-deck-btn',
+                    className: 'new-deck-btn',
+                    icon: '\u2795',
+                    label: 'New Deck',
+                    title: 'Create New Deck',
+                    onClick: () => this.createNewDeck()
+                }
+            ]
+        };
+    }
+
+    getOptionsConfig() {
+        return {
+            backLabel: 'Back to Main Menu',
+            onBack: () => this.navigateTo('mainmenu')
+        };
+    }
+
     bindEvents() {
-        // Back button
-        this.addEventListenerSafe(
-            this.element.querySelector('.back-btn'),
-            'click',
-            () => this.navigateTo('mainmenu')
-        );
-        // New deck button
-        this.addEventListenerSafe(
-            this.element.querySelector('.new-deck-btn'),
-            'click',
-            () => this.createNewDeck()
-        );
         // Deck list click (select or delete)
         this.addEventListenerSafe(
             this.element.querySelector('.deck-list'),
@@ -160,7 +172,7 @@ class DeckListScreen extends BaseScreen {
     }
 
     getScreenClass() {
-        return 'deck-list';
+        return 'view-deck-list';
     }
     getScreenId() {
         return 'deck-list';

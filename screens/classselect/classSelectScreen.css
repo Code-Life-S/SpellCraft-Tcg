@@ -9,24 +9,6 @@
     padding: 40px 20px;
 }
 
-.class-select-header {
-    text-align: center;
-    margin-bottom: 30px;
-}
-
-.class-select-header h1 {
-    color: var(--sc-gold);
-    font-size: 32px;
-    margin: 0 0 10px 0;
-    text-shadow: 0 0 15px rgba(255,215,0,0.5);
-}
-
-.class-select-subtitle {
-    color: var(--sc-sky);
-    font-size: 16px;
-    margin: 0;
-}
-
 .class-cards-container {
     display: flex;
     gap: 20px;

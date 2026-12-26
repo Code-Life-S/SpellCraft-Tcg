@@ -1,51 +1,111 @@
 class AudioController {
+    static _instance = null;
+
     constructor(soundManager) {
-        this.soundManager = soundManager;
+        this.soundManager = soundManager || null;
+        this.initialized = false;
     }
 
-    static applySavedPreferences(soundManager) {
-        if (!soundManager) return;
-        const saved = StateManager.getItem(StateManager.KEYS.SOUND_ENABLED);
-        if (saved === null) return;
-        const enabled = saved === 'true';
-        if (soundManager.enabled !== enabled) {
-            soundManager.toggle();
+    /**
+     * Get the single global audio controller backed by the global SoundManager.
+     */
+    static getGlobal() {
+        if (!AudioController._instance) {
+            var soundManager = null;
+            if (window.SoundManager) {
+                soundManager = SoundManager.getOrCreateGlobalInstance();
+            }
+            AudioController._instance = new AudioController(soundManager);
         }
+        return AudioController._instance;
     }
 
-    init() {
-        AudioController.applySavedPreferences(this.soundManager);
-    }
-
-    toggleSound() {
-        if (this.soundManager) {
-            this.soundManager.toggle();
-            StateManager.setBoolean(StateManager.KEYS.SOUND_ENABLED, this.soundManager.enabled);
-            this.soundManager.play('button_click');
-        }
+    static isSoundEnabled() {
+        if (!window.StateManager) return true;
+        return StateManager.getBoolean(StateManager.KEYS.SOUND_ENABLED, true);
     }
 
     static isMusicEnabled() {
+        if (!window.StateManager) return true;
         return StateManager.getBoolean(StateManager.KEYS.MUSIC_ENABLED, true);
     }
 
-    toggleMusic() {
-        if (AudioController.isMusicEnabled()) {
-            this.soundManager?.stopBackgroundMusic();
-            StateManager.setBoolean(StateManager.KEYS.MUSIC_ENABLED, false);
-        } else {
-            this.soundManager?.playBackgroundMusic();
-            StateManager.setBoolean(StateManager.KEYS.MUSIC_ENABLED, true);
+    /**
+     * Apply saved preferences and start background music if enabled.
+     * Called once at application boot.
+     */
+    init() {
+        if (this.initialized) {
+            this.ensureMusicPlaying();
+            return this;
         }
-        this.soundManager?.play('button_click');
+
+        this.initialized = true;
+        if (!this.soundManager && window.SoundManager) {
+            this.soundManager = SoundManager.getOrCreateGlobalInstance();
+        }
+        if (this.soundManager) {
+            this.soundManager.enabled = AudioController.isSoundEnabled();
+        }
+        this.ensureMusicPlaying();
+
+        if (typeof document !== 'undefined') {
+            this._onFirstInteraction = () => this.ensureMusicPlaying();
+            document.addEventListener('pointerdown', this._onFirstInteraction, true);
+        }
+        return this;
     }
 
-    updateButtons(headerComp) {
-        if (this.soundManager && headerComp) {
-            var soundEnabled = this.soundManager.enabled;
-            var musicEnabled = AudioController.isMusicEnabled();
-            var isPlaying = this.soundManager.backgroundMusicPlaying;
-            headerComp.updateAudio(soundEnabled, musicEnabled, isPlaying);
+    ensureMusicPlaying() {
+        if (!this.soundManager) return;
+        var musicEnabled = AudioController.isMusicEnabled();
+        this.soundManager.setMusicEnabled(musicEnabled);
+        if (musicEnabled && !this.soundManager.backgroundMusicPlaying) {
+            this.soundManager.playBackgroundMusic();
+        }
+    }
+
+    isSoundEnabled() {
+        return !!(this.soundManager && this.soundManager.enabled);
+    }
+
+    isMusicEnabled() {
+        return AudioController.isMusicEnabled();
+    }
+
+    isMusicPlaying() {
+        return !!(this.soundManager && this.soundManager.backgroundMusicPlaying);
+    }
+
+    toggleSound() {
+        if (!this.soundManager) return false;
+        this.soundManager.enabled = !this.soundManager.enabled;
+        if (!this.soundManager.enabled) {
+            this.soundManager.stopAll();
+        }
+        StateManager.setBoolean(StateManager.KEYS.SOUND_ENABLED, this.soundManager.enabled);
+        if (this.soundManager.enabled) {
+            this.soundManager.play('button_click');
+        }
+        return this.soundManager.enabled;
+    }
+
+    toggleMusic() {
+        var next = !AudioController.isMusicEnabled();
+        StateManager.setBoolean(StateManager.KEYS.MUSIC_ENABLED, next);
+        if (this.soundManager) {
+            this.soundManager.setMusicEnabled(next);
+            if (next) {
+                this.soundManager.playBackgroundMusic();
+            }
+        }
+        this.playClick();
+        return next;
+    }
+
+    playClick() {
+        if (this.soundManager) {
+            this.soundManager.play('button_click');
         }
     }
 }

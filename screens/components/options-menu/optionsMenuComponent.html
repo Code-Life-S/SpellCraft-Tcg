@@ -1,0 +1,44 @@
+<div class="sc-modal-overlay options-overlay hidden" id="options-overlay" aria-labelledby="options-title">
+    <div class="options-panel sc-modal-panel" role="document">
+        <h2 class="options-title" id="options-title">Options</h2>
+
+        <div class="options-section">
+            <div class="options-section-title">Audio</div>
+            <button type="button" class="options-toggle" data-option="sound" aria-pressed="false">
+                <span class="options-toggle-icon" aria-hidden="true">&#128266;</span>
+                <span class="options-toggle-label">Sound Effects</span>
+                <span class="options-toggle-state">On</span>
+            </button>
+            <button type="button" class="options-toggle" data-option="music" aria-pressed="true">
+                <span class="options-toggle-icon" aria-hidden="true">&#127925;</span>
+                <span class="options-toggle-label">Music</span>
+                <span class="options-toggle-state">On</span>
+            </button>
+        </div>
+
+        <div class="options-section hidden" data-options-section="sidebars">
+            <div class="options-section-title">Gameplay</div>
+            <button type="button" class="options-toggle" data-option="history" aria-pressed="false">
+                <span class="options-toggle-icon" aria-hidden="true">&#128220;</span>
+                <span class="options-toggle-label">Action History</span>
+                <span class="options-toggle-state">Off</span>
+            </button>
+            <button type="button" class="options-toggle" data-option="deck" aria-pressed="false">
+                <span class="options-toggle-icon" aria-hidden="true">&#127183;</span>
+                <span class="options-toggle-label">Deck Tracker</span>
+                <span class="options-toggle-state">Off</span>
+            </button>
+        </div>
+
+        <div class="options-actions">
+            <div class="options-extra-actions" data-options-extra></div>
+            <button type="button" class="options-action-btn options-back-btn" data-option="back">
+                <span class="options-action-icon" aria-hidden="true">&#8617;</span>
+                <span class="options-action-label">Back to Main Menu</span>
+            </button>
+            <button type="button" class="options-action-btn options-close-btn" data-option="close">
+                <span class="options-action-label">Close</span>
+            </button>
+        </div>
+    </div>
+</div>

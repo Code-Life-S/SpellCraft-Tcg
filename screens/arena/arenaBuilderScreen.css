@@ -3,50 +3,6 @@
     overflow: hidden;
 }
 
-/* Header Styles */
-.arena-builder-header {
-    padding: 20px 30px;
-    border-bottom: 2px solid rgba(255, 215, 0, 0.3);
-    min-height: 80px;
-}
-
-.arena-builder .header-btn {
-    padding: 10px 15px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-}
-
-.arena-builder .header-btn .sc-btn-icon {
-    font-size: 16px;
-}
-
-.arena-builder .header-btn .sc-btn-text {
-    font-weight: bold;
-}
-
-.arena-builder .screen-title {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin: 0;
-    font-size: 28px;
-    font-weight: bold;
-    color: var(--sc-gold);
-    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-}
-
-.arena-builder .title-icon {
-    font-size: 32px;
-}
-
-.arena-builder .header-actions {
-    display: flex;
-    gap: 15px;
-}
-
 /* Main Content */
 .arena-builder-content {
     display: flex;
@@ -328,16 +284,6 @@
 }
 
 @media (max-width: 768px) {
-    .arena-builder-header {
-        padding: 15px 20px;
-        flex-direction: column;
-        gap: 15px;
-    }
-    
-    .header-actions {
-        gap: 10px;
-    }
-    
     .card-choices {
         flex-direction: column;
         align-items: center;

@@ -15,12 +15,21 @@ class QuestsScreen extends BaseScreen {
         this.element.innerHTML = html;
     }
 
-    bindEvents() {
-        this.addEventListenerSafe(
-            this.element.querySelector('#quests-back'),
-            'click',
-            function() { this._onBack(); }.bind(this)
-        );
+    getHeaderConfig() {
+        return {
+            title: 'Quetes Quotidiennes',
+            icon: '\uD83D\uDCCB',
+            context: [
+                { id: 'quests-stats', className: 'screen-header-stats', text: '0/3 completees' }
+            ]
+        };
+    }
+
+    getOptionsConfig() {
+        return {
+            backLabel: 'Back to Main Menu',
+            onBack: () => this._onBack()
+        };
     }
 
     onBeforeShow() {
@@ -180,7 +189,7 @@ class QuestsScreen extends BaseScreen {
     }
 
     getScreenClass() {
-        return 'quests-screen';
+        return 'view-quests';
     }
 
     getScreenId() {

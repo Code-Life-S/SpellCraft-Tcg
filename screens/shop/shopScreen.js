@@ -29,13 +29,31 @@ class ShopScreen extends BaseScreen {
         this.element.innerHTML = html;
     }
 
-    bindEvents() {
-        this.addEventListenerSafe(
-            this.element.querySelector('#shop-back'),
-            'click',
-            function() { this._onBack(); }.bind(this)
-        );
+    getHeaderConfig() {
+        return {
+            title: 'Boutique',
+            icon: '\uD83D\uDED2',
+            context: [
+                {
+                    id: 'shop-balance',
+                    className: 'screen-header-group',
+                    children: [
+                        { tag: 'span', className: 'screen-header-icon', text: '\uD83D\uDCDC' },
+                        { tag: 'span', id: 'shop-balance-amount', className: 'screen-header-value', text: '0' }
+                    ]
+                }
+            ]
+        };
+    }
 
+    getOptionsConfig() {
+        return {
+            backLabel: 'Back to Main Menu',
+            onBack: () => this._onBack()
+        };
+    }
+
+    bindEvents() {
         this.addEventListenerSafe(
             this.element.querySelector('#buy-parchments'),
             'click',
@@ -174,7 +192,7 @@ class ShopScreen extends BaseScreen {
     }
 
     getScreenClass() {
-        return 'shop-screen';
+        return 'view-shop';
     }
 
     getScreenId() {

@@ -15,12 +15,10 @@ class GameplayScreenBase extends BaseScreen {
         this.soundManager = null;
         this.actionHistory = [];
         this._lastSpellCast = null;
-        this.headerComp = null;
         this.visualEffects = null;
         this.enemyBoard = null;
         this.enemyInfoPanel = null;
         this.sidebarManager = null;
-        this.audioCtrl = null;
         this.gameOverOverlay = null;
         this.mulliganComp = null;
         this.playerHandComp = null;
@@ -47,7 +45,6 @@ class GameplayScreenBase extends BaseScreen {
                 'screens/components/visual-effects/visualEffectsComponent.css',
                 'screens/components/enemy-board/enemyBoardComponent.css',
                 'screens/components/mulligan/mulligan.css',
-                'screens/components/game-header/gameHeaderComponent.css',
                 'screens/components/enemy-info-panel/enemyInfoPanelComponent.css'
             ]);
         }
@@ -55,6 +52,50 @@ class GameplayScreenBase extends BaseScreen {
 
     getHeaderMode() {
         return 'adventure';
+    }
+
+    getHeaderConfig() {
+        var isArena = this.getHeaderMode() === 'arena';
+        return {
+            title: isArena ? 'Arena' : 'Adventure',
+            icon: isArena ? '\uD83C\uDFDF\uFE0F' : '\u2694\uFE0F',
+            context: [
+                {
+                    className: 'screen-header-group',
+                    children: [
+                        { tag: 'span', className: 'screen-header-label', text: 'Round' },
+                        { tag: 'span', id: 'round-number', className: 'screen-header-value', text: '1' },
+                        { tag: 'span', className: 'screen-header-sep', text: '/' },
+                        { tag: 'span', className: 'screen-header-total', text: isArena ? '12' : '\u221E' }
+                    ]
+                },
+                {
+                    className: 'screen-header-group',
+                    children: [
+                        { tag: 'span', className: 'screen-header-label', text: 'Enemies' },
+                        { tag: 'span', id: 'enemies-count', className: 'screen-header-value', text: '0' }
+                    ]
+                },
+                { tag: 'span', id: 'game-status', className: 'screen-header-status', text: 'Your Turn' }
+            ],
+            actions: []
+        };
+    }
+
+    getOptionsConfig() {
+        return {
+            showSidebars: true,
+            getSidebarState: (type) => {
+                if (!this.sidebarManager) return false;
+                var state = this.sidebarManager.getState();
+                return !!(state && state[type]);
+            },
+            toggleSidebar: (type) => {
+                if (this.sidebarManager) this.sidebarManager.toggle(type);
+            },
+            backLabel: 'Back to Main Menu',
+            onBack: () => this.backToMenu()
+        };
     }
 
     getGameOverOptions() {
@@ -67,26 +108,11 @@ class GameplayScreenBase extends BaseScreen {
     }
 
     createSharedComponents() {
-        this.headerComp = new GameHeaderComponent({
-            mode: this.getHeaderMode(),
-            onHomeClick: () => this.backToMenu(),
-            onToggleHistory: () => this.sidebarManager.toggle('history'),
-            onToggleDeck: () => this.sidebarManager.toggle('deck'),
-            onToggleSound: () => this.audioCtrl.toggleSound(),
-            onToggleMusic: () => this.audioCtrl.toggleMusic()
-        });
-        const gameBoard = this.element.querySelector('.game-board');
-        if (gameBoard) {
-            gameBoard.prepend(this.headerComp.render());
-        }
+        var gameBoard = this.element.querySelector('.game-board');
         this.visualEffects = new VisualEffectsComponent(this.element);
         this.enemyBoard = new EnemyBoardComponent(this.element, this.getEnemyBoardSelector());
         this.enemyInfoPanel = new EnemyInfoPanelComponent(this.element, '#enemy-info-panel');
-        this.sidebarManager = new SidebarManagerComponent(this.element, {
-            getHistoryButton: () => this.headerComp?.getHistoryButton(),
-            getDeckButton: () => this.headerComp?.getDeckButton()
-        });
-        this.audioCtrl = new AudioController(this.soundManager);
+        this.sidebarManager = new SidebarManagerComponent(this.element);
         this.gameOverOverlay = new GameOverOverlayComponent(this.element, this.getGameOverOptions());
         if (gameBoard) {
             gameBoard.appendChild(this.gameOverOverlay.render());

@@ -12,7 +12,6 @@ class GameScreen extends GameplayScreenBase {
         this.currentWave = 0;
         this.totalEnemiesKilled = 0;
         this._totalSpellsCast = 0;
-        this.backgroundMusicStarted = false;
         this.gameXPAccumulator = 0;
         this.runDeckCards = [];
     }
@@ -76,9 +75,6 @@ class GameScreen extends GameplayScreenBase {
             buttonText: 'Back to Menu',
             onButtonClick: () => {
                 AdventureStateManager.clearState();
-                if (this.soundManager) {
-                    this.soundManager.stopBackgroundMusic();
-                }
                 this.backToMenu();
             }
         };
@@ -306,18 +302,11 @@ class GameScreen extends GameplayScreenBase {
     async initializeGame() {
         // Initialize UI toggles
         this.sidebarManager.init();
-        
-        // Initialize audio
-        this.audioCtrl.init();
-        this.audioCtrl.updateButtons(this.headerComp);
     }
 
     bindEvents() {
         // Card and enemy click events
         this.addEventListenerSafe(document, 'click', (e) => {
-            // Start background music on first click
-            this.startBackgroundMusicIfNeeded();
-            
             if (e.target.closest('.card')) {
                 const card = e.target.closest('.card');
                 this.handleCardClick(card);
@@ -409,17 +398,6 @@ class GameScreen extends GameplayScreenBase {
     }
 
     async onAfterShow() {
-        // Stop any existing background music from other screens
-        if (this.soundManager) {
-            this.soundManager.stopBackgroundMusic();
-        }
-        
-        // Start background music if needed
-        this.startBackgroundMusicIfNeeded();
-        
-        // Update audio button states
-        this.audioCtrl.updateButtons(this.headerComp);
-        
         // Update sidebar visibility
         this.sidebarManager.updateVisibility();
     }
@@ -615,11 +593,6 @@ class GameScreen extends GameplayScreenBase {
             // Save current state before leaving (mid-wave save)
             this.saveAdventureState();
             
-            // Stop background music before leaving
-            if (this.soundManager) {
-                this.soundManager.stopBackgroundMusic();
-            }
-            
             // Navigate back to main menu
             await this.navigateTo('mainmenu');
         }
@@ -678,28 +651,6 @@ class GameScreen extends GameplayScreenBase {
             runResult: null
         };
         AdventureStateManager.saveState(state);
-    }
-
-    startBackgroundMusicIfNeeded() {
-        if (!this.backgroundMusicStarted && this.soundManager) {
-            // Always stop any existing music first to prevent overlapping
-            this.soundManager.stopBackgroundMusic();
-            
-            this.backgroundMusicStarted = true;
-            
-            // Check if music is enabled before auto-starting
-            const shouldPlayMusic = StateManager.getBoolean(StateManager.KEYS.MUSIC_ENABLED, true);
-            
-            if (shouldPlayMusic) {
-                setTimeout(() => {
-                    // Double-check that no music is playing before starting
-                    if (!this.soundManager.backgroundMusicPlaying) {
-                        this.soundManager.playBackgroundMusic();
-                        this.audioCtrl.updateButtons(this.headerComp);
-                    }
-                }, 500);
-            }
-        }
     }
 
     // Card and Enemy Interaction Methods

@@ -12,6 +12,10 @@ class BaseScreen {
         
         // Screen-specific data
         this.screenData = {};
+
+        // Shared header and Options popup
+        this.headerComp = null;
+        this.optionsMenu = null;
         
         // Performance tracking
         this.showStartTime = 0;
@@ -39,6 +43,9 @@ class BaseScreen {
             
             // Setup screen content
             await this.setupContent();
+
+            // Mount the shared top menu bar (if the screen provides a config)
+            await this.mountScreenHeader();
             
             // Bind events
             this.bindEvents();
@@ -125,6 +132,9 @@ class BaseScreen {
         this.hideStartTime = performance.now();
 
         try {
+            // Never leave the Options popup open while leaving the screen
+            this.closeOptionsMenu();
+
             // Call pre-hide hook
             await this.onBeforeHide();
             
@@ -289,7 +299,70 @@ class BaseScreen {
     }
 
     /**
-     * Subclass cleanup hook called by destroy()
+     * Shared header / Options configuration - override in child classes
+     */
+    getHeaderConfig() {
+        return null;
+    }
+
+    getOptionsConfig() {
+        return {};
+    }
+
+    /**
+     * Mount the shared top menu bar using getHeaderConfig()
+     */
+    async mountScreenHeader() {
+        if (!this.element || !window.ScreenHeaderComponent) return;
+        var config = this.getHeaderConfig();
+        if (!config) return;
+
+        this.element.classList.add('has-screen-header');
+        var header = new window.ScreenHeaderComponent();
+        var mountOptions = Object.assign({}, config, {
+            onOptionsClick: () => this.openOptionsMenu()
+        });
+        await header.mount(this.element, mountOptions);
+        this.headerComp = header;
+
+        if (typeof this.onScreenHeaderReady === 'function') {
+            this.onScreenHeaderReady();
+        }
+    }
+
+    /**
+     * Open the shared Options popup using getOptionsConfig()
+     */
+    async openOptionsMenu() {
+        if (this.optionsMenu && this.optionsMenu.isOpen()) return;
+        if (!window.OptionsMenuComponent) return;
+        if (!this.optionsMenu) {
+            this.optionsMenu = new window.OptionsMenuComponent();
+        }
+
+        if (window.AudioController) {
+            window.AudioController.getGlobal().playClick();
+        }
+
+        var config = this.getOptionsConfig() || {};
+        await this.optionsMenu.open({
+            showSidebars: !!config.showSidebars,
+            getSidebarState: config.getSidebarState,
+            toggleSidebar: config.toggleSidebar,
+            backLabel: config.backLabel,
+            onBack: config.onBack,
+            extraActions: config.extraActions || []
+        });
+    }
+
+    closeOptionsMenu() {
+        if (this.optionsMenu) {
+            this.optionsMenu.close();
+        }
+    }
+
+    /**
+     * Child cleanup hook called by destroy()
      */
     onDestroy() {
         // Override in child classes for custom cleanup
@@ -300,7 +373,15 @@ class BaseScreen {
      */
     destroy() {
         try {
+            this.closeOptionsMenu();
+            this.optionsMenu = null;
+
             this.onDestroy();
+
+            if (this.headerComp) {
+                this.headerComp.destroy();
+                this.headerComp = null;
+            }
 
             // Remove event listeners
             this.removeAllEventListeners();

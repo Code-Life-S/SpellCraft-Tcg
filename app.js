@@ -49,6 +49,11 @@ class SpellCasterApp {
                 PlayerProgressionManager.initialize();
             }
 
+            // Register global audio service (loads sound/music preferences at boot)
+            if (window.AudioController) {
+                AudioController.getGlobal().init();
+            }
+
             // Initialize AchievementManager
             if (window.AchievementManager) {
                 AchievementManager.initialize();

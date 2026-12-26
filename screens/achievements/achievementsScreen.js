@@ -20,12 +20,21 @@ class AchievementsScreen extends BaseScreen {
         this.element.innerHTML = html;
     }
 
-    bindEvents() {
-        this.addEventListenerSafe(
-            this.element.querySelector('#achievements-back'),
-            'click',
-            () => this._onBack()
-        );
+    getHeaderConfig() {
+        return {
+            title: 'Succes',
+            icon: '\uD83C\uDFC6',
+            context: [
+                { id: 'achievements-stats', className: 'screen-header-stats', text: '' }
+            ]
+        };
+    }
+
+    getOptionsConfig() {
+        return {
+            backLabel: 'Back to Main Menu',
+            onBack: () => this._onBack()
+        };
     }
 
     onBeforeShow() {
@@ -143,7 +152,7 @@ class AchievementsScreen extends BaseScreen {
     }
 
     getScreenClass() {
-        return 'achievements-screen';
+        return 'view-achievements';
     }
 
     getScreenId() {

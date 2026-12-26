@@ -74,30 +74,48 @@ class DeckBuilderScreen extends BaseScreen {
         this.updateSpellGrid(); // Update spell grid to show proper indicators
     }
 
+    getHeaderConfig() {
+        return {
+            title: 'Deck Builder',
+            icon: '\uD83C\uDFD7\uFE0F',
+            actions: [
+                {
+                    id: 'save-deck-btn',
+                    className: 'save-deck-btn',
+                    icon: '\uD83D\uDCBE',
+                    label: 'Save',
+                    title: 'Save Current Deck',
+                    onClick: () => this.saveDeck()
+                },
+                {
+                    id: 'delete-deck-btn',
+                    className: 'delete-deck-btn',
+                    icon: '\uD83D\uDDD1\uFE0F',
+                    label: 'Delete',
+                    title: 'Delete Current Deck',
+                    onClick: () => this.deleteDeck()
+                },
+                {
+                    id: 'new-deck-btn',
+                    className: 'new-deck-btn',
+                    icon: '\u2795',
+                    label: 'New Deck',
+                    title: 'Create New Deck',
+                    onClick: () => this.createNewDeck()
+                }
+            ]
+        };
+    }
+
+    getOptionsConfig() {
+        return {
+            backLabel: 'Back to Decks',
+            onBack: () => this.navigateTo('deck-list')
+        };
+    }
+
     bindEvents() {
         if (!this.element) return;
-
-        // Header buttons
-        this.addEventListenerSafe(
-            this.element.querySelector('.back-btn'),
-            'click',
-            () => this.navigateTo('deck-list')
-        );
-        this.addEventListenerSafe(
-            this.element.querySelector('.save-deck-btn'),
-            'click',
-            () => this.saveDeck()
-        );
-        this.addEventListenerSafe(
-            this.element.querySelector('.delete-deck-btn'),
-            'click',
-            () => this.deleteDeck()
-        );
-        this.addEventListenerSafe(
-            this.element.querySelector('.new-deck-btn'),
-            'click',
-            () => this.createNewDeck()
-        );
 
         // Deck name editing
         this.addEventListenerSafe(
@@ -523,7 +541,7 @@ class DeckBuilderScreen extends BaseScreen {
     }
 
     getScreenClass() {
-        return 'deck-builder';
+        return 'view-deck-builder';
     }
 
     getScreenId() {

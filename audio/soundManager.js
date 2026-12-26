@@ -6,6 +6,7 @@ class SoundManager {
         this.sfxVolume = 0.8;
         this.musicVolume = 0.4;
         this.enabled = true;
+        this.musicEnabled = true;
         this.backgroundMusicPlaying = false;
         this.activeOscillators = [];
         this.musicRestartTimeout = null;
@@ -299,7 +300,8 @@ class SoundManager {
     }
 
     stopAll() {
-        Object.values(this.sounds).forEach(sound => {
+        Object.entries(this.sounds).forEach(([name, sound]) => {
+            if (name === 'background_music') return;
             if (sound.audio && typeof sound.audio.pause === 'function') {
                 sound.audio.pause();
                 sound.audio.currentTime = 0;
@@ -307,8 +309,16 @@ class SoundManager {
         });
     }
 
+    setMusicEnabled(enabled) {
+        this.musicEnabled = !!enabled;
+        if (!this.musicEnabled) {
+            this.stopBackgroundMusic();
+        }
+        return this.musicEnabled;
+    }
+
     playBackgroundMusic() {
-        if (this.enabled) {
+        if (this.musicEnabled) {
             // Stop any existing music first to prevent overlapping
             this.stopBackgroundMusic();
             
@@ -342,7 +352,7 @@ class SoundManager {
             
             // Zelda-inspired adventure theme
             const playZeldaTheme = () => {
-                if (!this.backgroundMusicPlaying || !this.enabled) return;
+                if (!this.backgroundMusicPlaying || !this.musicEnabled) return;
                 
                 // Note frequencies (in Hz) - using C major scale with some variations
                 const notes = {

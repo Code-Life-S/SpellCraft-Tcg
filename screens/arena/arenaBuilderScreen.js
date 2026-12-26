@@ -31,7 +31,7 @@ class ArenaBuilderScreen extends BaseScreen {
             this.element.innerHTML = html;
         } catch (error) {
             console.error('Failed to load arena builder template:', error);
-            this.element.innerHTML = '<div class="arena-builder"><div class="arena-builder-header"><h1>Arena Builder</h1></div><div class="arena-builder-content"><p class="error-message">Failed to load arena builder. Please try again.</p></div></div>';
+            this.element.innerHTML = '<div class="arena-builder"><div class="arena-builder-content"><p class="error-message">Failed to load arena builder. Please try again.</p></div></div>';
         }
         
         // Initialize card manager
@@ -80,26 +80,53 @@ class ArenaBuilderScreen extends BaseScreen {
         }
     }
 
+    getHeaderConfig() {
+        return {
+            title: 'Arena Builder',
+            icon: '\uD83C\uDFDF\uFE0F',
+            actions: [
+                {
+                    id: 'new-arena-btn',
+                    className: 'new-arena-btn',
+                    icon: '\uD83D\uDD04',
+                    label: 'New Arena',
+                    title: 'Start New Arena',
+                    onClick: () => this.startNewArena()
+                },
+                {
+                    id: 'resume-arena-btn',
+                    className: 'resume-arena-btn',
+                    icon: '\u25B6\uFE0F',
+                    label: 'Resume Arena',
+                    title: 'Resume Arena',
+                    hidden: true,
+                    onClick: () => this.resumeArena()
+                }
+            ]
+        };
+    }
+
+    getOptionsConfig() {
+        return {
+            backLabel: 'Back',
+            onBack: () => this.goBack()
+        };
+    }
+
+    onScreenHeaderReady() {
+        this._syncResumeButton();
+    }
+
+    _syncResumeButton() {
+        var show = !!(this.arenaCards && this.arenaCards.length > 0);
+        if (this.headerComp && typeof this.headerComp.setActionHidden === 'function') {
+            this.headerComp.setActionHidden('resume-arena-btn', !show);
+        }
+        var resumeBtn = this.element ? this.element.querySelector('.resume-arena-btn') : null;
+        if (resumeBtn) resumeBtn.classList.toggle('hidden', !show);
+    }
+
     bindEvents() {
-        // Header buttons
-        this.addEventListenerSafe(
-            this.element.querySelector('.back-btn'),
-            'click',
-            () => this.goBack()
-        );
-
-        this.addEventListenerSafe(
-            this.element.querySelector('.new-arena-btn'),
-            'click',
-            () => this.startNewArena()
-        );
-
-        this.addEventListenerSafe(
-            this.element.querySelector('.resume-arena-btn'),
-            'click',
-            () => this.resumeArena()
-        );
-
         // Start Arena button
         this.addEventListenerSafe(
             this.element.querySelector('#start-arena-btn'),
@@ -129,10 +156,7 @@ class ArenaBuilderScreen extends BaseScreen {
             this.isArenaComplete = this.arenaCards.length >= this.ARENA_DECK_SIZE;
             
             // Show resume button if there's a saved arena
-            const resumeBtn = this.element.querySelector('.resume-arena-btn');
-            if (resumeBtn && this.arenaCards.length > 0) {
-                resumeBtn.classList.remove('hidden');
-            }
+            this._syncResumeButton();
             
             // Generate new choices if arena is not complete
             if (!this.isArenaComplete) {
@@ -159,10 +183,7 @@ class ArenaBuilderScreen extends BaseScreen {
         this.saveArenaState();
         
         // Hide resume button
-        const resumeBtn = this.element.querySelector('.resume-arena-btn');
-        if (resumeBtn) {
-            resumeBtn.classList.add('hidden');
-        }
+        this._syncResumeButton();
         
         this.generateNewChoices();
         this.updateUI();
@@ -377,7 +398,7 @@ class ArenaBuilderScreen extends BaseScreen {
     }
 
     getScreenClass() {
-        return 'arena-builder';
+        return 'view-arena-builder';
     }
 
     getScreenId() {

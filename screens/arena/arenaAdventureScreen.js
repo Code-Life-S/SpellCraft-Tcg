@@ -104,8 +104,6 @@ class ArenaAdventureScreen extends GameplayScreenBase {
         // Create shared component instances
         this.createSharedComponents();
         this.sidebarManager.init();
-        this.audioCtrl.init();
-        this.audioCtrl.updateButtons(this.headerComp);
 
         await this.initializeManagers();
 
@@ -216,7 +214,6 @@ class ArenaAdventureScreen extends GameplayScreenBase {
         }
 
         this.addToHistory('Arena run resumed - Round ' + this.arenaState.currentRound + ', Turn ' + this.currentTurn, true);
-        this.audioCtrl.updateButtons(this.headerComp);
     }
 
     /* ------ ROUND MANAGEMENT ------ */
@@ -452,7 +449,6 @@ class ArenaAdventureScreen extends GameplayScreenBase {
         this.soundManager?.play('button_click');
         if (confirm('Return to main menu? You can continue this arena run later.')) {
             this.saveMidRoundState();
-            this.soundManager?.stopBackgroundMusic();
             this.navigateTo('mainmenu');
         }
     }
@@ -987,7 +983,7 @@ class ArenaAdventureScreen extends GameplayScreenBase {
     }
 
     getScreenClass() {
-        return 'arena-adventure';
+        return 'view-arena-adventure';
     }
 
     getScreenId() {

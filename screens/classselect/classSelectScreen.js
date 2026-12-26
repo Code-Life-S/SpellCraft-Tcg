@@ -126,14 +126,25 @@ class ClassSelectScreen extends BaseScreen {
         if (this.soundManager) { this.soundManager.play('card_select'); }
     }
 
+    getHeaderConfig() {
+        return {
+            title: 'Choisissez votre Classe',
+            icon: '\uD83E\uDDD9',
+            context: [
+                { className: 'screen-header-subtitle', text: 'Chaque classe offre un style de jeu unique' }
+            ]
+        };
+    }
+
+    getOptionsConfig() {
+        return {
+            backLabel: 'Back to Main Menu',
+            onBack: () => this.goBack()
+        };
+    }
+
     bindEvents() {
         var _this = this;
-
-        this.addEventListenerSafe(
-            this.element.querySelector('#class-select-back'),
-            'click',
-            function() { _this.goBack(); }
-        );
 
         this.addEventListenerSafe(
             this.element.querySelector('#class-select-confirm'),
@@ -222,7 +233,7 @@ class ClassSelectScreen extends BaseScreen {
     }
 
     getScreenClass() {
-        return 'class-select';
+        return 'view-class-select';
     }
 
     getScreenId() {
