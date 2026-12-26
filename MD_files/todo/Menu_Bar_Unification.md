@@ -33,6 +33,7 @@ Completed: 2026-12-26
 - [x] Keep Back to Main Menu in the Options popup and align Deck Builder / Arena Builder options with the direct Main Menu return.
 - [x] Replace unicode escape icon values in header/options configs with literal readable icons in JS/HTML.
 - [x] Make the header back button icon-only using the same arrow icon as Options (no visible label), and remove the arena and adventure return-to-menu confirmations while keeping state saves.
+- [x] Play the main menu button click sound for Daily Quests and Shop navigation handlers.
 
 ## Verification Notes
 - Fixed wrapper class collisions with content root classes on Main Menu, Class Select, Deck List, Deck Builder, Arena Builder, Arena Adventure, Achievements, Quests and Shop (wrapper classes now use view-* names; screen IDs unchanged). This keeps the shared header full-width and keeps layout roots filling the remaining viewport height.
